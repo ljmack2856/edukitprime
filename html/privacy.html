@@ -1,0 +1,974 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Privacy Policy | Edullumia</title>
+    <meta
+      name="description"
+      content="Learn how Edullumia collects, uses, stores and protects your personal information."
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --bg: #f7f5f0;
+        --surface: #ffffff;
+        --text: #252421;
+        --muted: #68645d;
+        --accent: #a94f17;
+        --accent-light: #f5e9df;
+        --border: #e7e1d8;
+        --shadow: 0 8px 30px rgba(40, 32, 20, 0.035);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 110px;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: "DM Sans", sans-serif;
+        line-height: 1.75;
+      }
+
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      /* HEADER */
+
+      .header {
+        width: 100%;
+        background: var(--bg);
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+
+      .nav {
+        max-width: 1220px;
+        margin: auto;
+        min-height: 76px;
+        padding: 0 25px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .logo {
+        font-family: "Playfair Display", serif;
+        font-size: 27px;
+        font-weight: 700;
+        color: var(--text);
+        letter-spacing: -1px;
+      }
+
+      .logo span {
+        color: var(--accent);
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 30px;
+      }
+
+      .nav-links a {
+        color: var(--muted);
+        font-size: 15px;
+        font-weight: 500;
+      }
+
+      .nav-links a:hover,
+      .nav-links a.active {
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      /* INTRO */
+
+      .page-intro {
+        max-width: 1220px;
+        margin: auto;
+        padding: 75px 25px 45px;
+      }
+
+      .eyebrow {
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-bottom: 16px;
+      }
+
+      .page-intro h1 {
+        font-family: "Playfair Display", serif;
+        font-size: clamp(38px, 5vw, 58px);
+        line-height: 1.15;
+        font-weight: 600;
+        letter-spacing: -1.5px;
+        margin-bottom: 18px;
+      }
+
+      .page-intro p {
+        max-width: 690px;
+        color: var(--muted);
+        font-size: 16px;
+      }
+
+      .updated {
+        margin-top: 22px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      /* LAYOUT */
+
+      .main-layout {
+        max-width: 1220px;
+        margin: 15px auto 90px;
+        padding: 0 25px;
+        display: grid;
+        grid-template-columns: 260px 1fr;
+        gap: 30px;
+        align-items: start;
+      }
+
+      /* TABLE OF CONTENTS */
+
+      .toc {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        padding: 25px;
+        position: sticky;
+        top: 100px;
+      }
+
+      .toc h3 {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: var(--muted);
+        margin-bottom: 17px;
+      }
+
+      .toc ol {
+        padding-left: 19px;
+      }
+
+      .toc li {
+        margin: 9px 0;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--muted);
+      }
+
+      .toc a {
+        color: inherit;
+      }
+
+      .toc a:hover {
+        color: var(--accent);
+      }
+
+      /* CONTENT */
+
+      .legal-content {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 17px;
+        padding: 48px;
+        box-shadow: var(--shadow);
+      }
+
+      .notice {
+        background: var(--accent-light);
+        border-left: 3px solid var(--accent);
+        padding: 17px 20px;
+        margin-bottom: 35px;
+        border-radius: 3px;
+        font-size: 14px;
+      }
+
+      .legal-section {
+        padding-bottom: 29px;
+        margin-bottom: 29px;
+        border-bottom: 1px solid var(--border);
+        scroll-margin-top: 110px;
+      }
+
+      .legal-section:last-child {
+        border: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+      }
+
+      .legal-section h2 {
+        font-family: "Playfair Display", serif;
+        font-size: 23px;
+        font-weight: 600;
+        margin-bottom: 13px;
+        line-height: 1.35;
+      }
+
+      .legal-section p {
+        color: #555149;
+        font-size: 14.5px;
+        margin-bottom: 13px;
+      }
+
+      .legal-section ul {
+        padding-left: 23px;
+        margin: 12px 0;
+      }
+
+      .legal-section li {
+        color: #555149;
+        font-size: 14.5px;
+        margin-bottom: 8px;
+      }
+
+      /* FOOTER */
+
+      .footer {
+        border-top: 1px solid var(--border);
+        background: var(--bg);
+      }
+
+      .footer-inner {
+        max-width: 1220px;
+        margin: auto;
+        padding: 28px 25px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+      }
+
+      .footer-inner p {
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .footer-links {
+        display: flex;
+        gap: 23px;
+        flex-wrap: wrap;
+      }
+
+      .footer-links a {
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .footer-links a:hover {
+        color: var(--accent);
+      }
+
+      /* RESPONSIVE */
+
+      @media (max-width: 850px) {
+        .main-layout {
+          grid-template-columns: 1fr;
+        }
+
+        .toc {
+          position: static;
+        }
+
+        .toc ol {
+          columns: 2;
+        }
+
+        .legal-content {
+          padding: 30px;
+        }
+      }
+
+      @media (max-width: 550px) {
+        .nav {
+          min-height: 68px;
+          padding: 0 18px;
+        }
+
+        .logo {
+          font-size: 23px;
+        }
+
+        .nav-links {
+          gap: 15px;
+        }
+
+        .nav-links a {
+          font-size: 13px;
+        }
+
+        .page-intro {
+          padding: 50px 20px 30px;
+        }
+
+        .main-layout {
+          padding: 0 15px;
+          margin-bottom: 55px;
+        }
+
+        .legal-content {
+          padding: 23px 19px;
+        }
+
+        .legal-section h2 {
+          font-size: 20px;
+        }
+
+        .toc ol {
+          columns: 1;
+        }
+
+        .footer-inner {
+          padding: 25px 20px;
+        }
+      }
+
+      @media print {
+        .header,
+        .toc,
+        .footer {
+          display: none;
+        }
+
+        .main-layout {
+          display: block;
+        }
+
+        .legal-content {
+          border: none;
+          box-shadow: none;
+        }
+
+        body {
+          background: white;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header class="header">
+      <nav class="nav">
+        <a href="index.html" class="logo"> Edullumia<span>.</span> </a>
+
+        <div class="nav-links">
+          <a href="index.html">Home</a>
+          <a href="terms.html">Terms</a>
+          <a href="privacy.html" class="active">Privacy</a>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <section class="page-intro">
+        <div class="eyebrow">EDULLUMIA · LEGAL</div>
+
+        <h1>Privacy Policy</h1>
+
+        <p>
+          Your privacy matters to us. This policy explains how Edullumia
+          collects, uses, stores and protects your personal information when you
+          use our platform.
+        </p>
+
+        <div class="updated">
+          Effective date: 3 December 2026 &nbsp; · &nbsp; Last updated: 3
+          December 2026
+        </div>
+      </section>
+
+      <div class="main-layout">
+        <aside class="toc">
+          <h3>On this page</h3>
+
+          <ol>
+            <li><a href="#introduction">Introduction</a></li>
+            <li><a href="#responsibility">Who Is Responsible</a></li>
+            <li><a href="#information">Information We Collect</a></li>
+            <li><a href="#usage">How We Use Information</a></li>
+            <li><a href="#legal">Legal Grounds</a></li>
+            <li><a href="#sharing">Sharing Information</a></li>
+            <li><a href="#storage">Storage and Transfers</a></li>
+            <li><a href="#security">Data Security</a></li>
+            <li><a href="#retention">Data Retention</a></li>
+            <li><a href="#rights">Your Privacy Rights</a></li>
+            <li><a href="#cookies">Cookies</a></li>
+            <li><a href="#children">Children's Privacy</a></li>
+            <li><a href="#updates">Policy Updates</a></li>
+            <li><a href="#contact">Contact and Complaints</a></li>
+          </ol>
+        </aside>
+
+        <article class="legal-content">
+          <div class="notice">
+            <strong>Your privacy matters.</strong>
+            This policy explains how Edullumia handles personal information when
+            you browse, register, make purchases or use our educational
+            resources.
+          </div>
+
+          <section class="legal-section" id="introduction">
+            <h2>1. Introduction</h2>
+
+            <p>
+              This Privacy Policy applies to the Edullumia website and services.
+            </p>
+
+            <p>
+              It explains how we collect, use, store, protect and otherwise
+              process personal information in accordance with Kenya's Data
+              Protection Act, 2019 and applicable data protection regulations.
+            </p>
+
+            <p>
+              By using Edullumia, you acknowledge that you have read this
+              policy.
+            </p>
+
+            <p>
+              Where we rely on your consent for a particular use of personal
+              data, we will request that consent separately where required by
+              law.
+            </p>
+          </section>
+
+          <section class="legal-section" id="responsibility">
+            <h2>2. Who Is Responsible for Your Information</h2>
+
+            <p>
+              For purposes of this policy, "Edullumia", "we", "us" or "our"
+              refers to the operator of the Edullumia platform, which determines
+              why and how personal data is processed.
+            </p>
+
+            <p>
+              Edullumia is the platform name. This policy does not represent
+              that a separate company has been incorporated.
+            </p>
+
+            <p>
+              For privacy-related questions, data requests or concerns, please
+              use the official contact channel published on the Edullumia
+              website.
+            </p>
+          </section>
+
+          <section class="legal-section" id="information">
+            <h2>3. Information We Collect</h2>
+
+            <p>
+              The information we collect depends on how you interact with
+              Edullumia. It may include the following:
+            </p>
+
+            <ul>
+              <li>
+                <strong>Account information:</strong>
+                Your name, email address, authentication identifiers and, where
+                provided, phone number.
+              </li>
+
+              <li>
+                <strong>Teacher profile information:</strong>
+                Teaching level or grade, subjects, school or institution
+                details, teaching preferences and general location information
+                you choose to provide.
+              </li>
+
+              <li>
+                <strong>Purchase and payment information:</strong>
+                Resources purchased, payment amounts, transaction dates, payment
+                status, payment channels and transaction references.
+              </li>
+
+              <li>
+                <strong>Platform activity:</strong>
+                Resources viewed or downloaded, account actions, timestamps and
+                basic technical records.
+              </li>
+
+              <li>
+                <strong>Support communications:</strong>
+                Information you provide when contacting us for assistance,
+                reporting a problem or making a privacy request.
+              </li>
+
+              <li>
+                <strong>Technical information:</strong>
+                Device, browser, operating system, IP address and related
+                diagnostic information processed by our hosting, authentication
+                or security services.
+              </li>
+            </ul>
+
+            <p>
+              We do not need your mobile-money PIN, password or one-time payment
+              security code. Never submit these details to Edullumia.
+            </p>
+
+            <p>
+              Please avoid providing sensitive personal information unless a
+              specific feature requires it and we explain why it is needed.
+            </p>
+          </section>
+
+          <section class="legal-section" id="usage">
+            <h2>4. How We Use Your Information</h2>
+
+            <p>We may use personal information for the following purposes:</p>
+
+            <ul>
+              <li>Creating, authenticating and managing user accounts.</li>
+
+              <li>
+                Maintaining teacher profiles and relevant platform features.
+              </li>
+
+              <li>Processing and verifying resource purchases.</li>
+
+              <li>Providing access to purchased educational resources.</li>
+
+              <li>Responding to support requests and complaints.</li>
+
+              <li>Maintaining platform security and preventing fraud.</li>
+
+              <li>
+                Investigating suspected misuse and troubleshooting technical
+                issues.
+              </li>
+
+              <li>Maintaining transaction, accounting and business records.</li>
+
+              <li>
+                Understanding general platform usage and improving our services.
+              </li>
+
+              <li>
+                Sending important account, purchase, security and policy
+                notifications.
+              </li>
+            </ul>
+
+            <p>
+              We will not use your personal information for unrelated direct
+              marketing without an appropriate lawful basis and, where required,
+              your consent.
+            </p>
+          </section>
+
+          <section class="legal-section" id="legal">
+            <h2>5. Legal Grounds for Processing</h2>
+
+            <p>
+              Depending on the purpose and information involved, we process
+              personal data on one or more lawful grounds recognised under
+              Kenyan data protection law.
+            </p>
+
+            <ul>
+              <li>
+                <strong>Contract:</strong>
+                Processing necessary to create your account, provide requested
+                services or complete purchases.
+              </li>
+
+              <li>
+                <strong>Legal obligation:</strong>
+                Processing necessary to comply with applicable laws,
+                record-keeping requirements or lawful requests.
+              </li>
+
+              <li>
+                <strong>Consent:</strong>
+                Processing based on your freely given agreement to a clearly
+                described use of personal data.
+              </li>
+
+              <li>
+                <strong>Legitimate interests:</strong>
+                Processing reasonably necessary for platform security, fraud
+                prevention, administration and service improvement, where those
+                interests are not overridden by your rights.
+              </li>
+            </ul>
+
+            <p>
+              Where processing is based on consent, you may withdraw that
+              consent. Withdrawal does not affect processing already carried out
+              lawfully before the withdrawal.
+            </p>
+          </section>
+
+          <section class="legal-section" id="sharing">
+            <h2>6. When We Share Your Information</h2>
+
+            <p>
+              We do not sell your personal information. However, we may share
+              the minimum information reasonably necessary with certain third
+              parties.
+            </p>
+
+            <ul>
+              <li>
+                <strong>Technology providers:</strong>
+                Services used to host the website, authenticate accounts, store
+                data, maintain security and provide technical support.
+              </li>
+
+              <li>
+                <strong>Google Firebase:</strong>
+                Edullumia uses Firebase Authentication and Cloud Firestore for
+                account authentication and application data.
+              </li>
+
+              <li>
+                <strong>Payment providers:</strong>
+                Mobile-money operators, banks or payment service providers
+                involved in processing or verifying transactions.
+              </li>
+
+              <li>
+                <strong>Professional advisers:</strong>
+                Legal, accounting and other advisers where reasonably necessary
+                and subject to appropriate confidentiality obligations.
+              </li>
+
+              <li>
+                <strong>Authorities:</strong>
+                Where disclosure is required by law, court order or lawful
+                request, or is necessary to protect users or our platform.
+              </li>
+            </ul>
+
+            <p>
+              Third-party providers may process information under their own
+              terms and privacy policies.
+            </p>
+          </section>
+
+          <section class="legal-section" id="storage">
+            <h2>7. Data Storage and International Transfers</h2>
+
+            <p>
+              Edullumia uses Google Firebase services for certain platform
+              operations.
+            </p>
+
+            <p>
+              Our current Firestore database is configured in the Africa (South
+              Africa) region.
+            </p>
+
+            <p>
+              However, supporting infrastructure, authentication services,
+              technical support operations or payment providers may process
+              information in other countries.
+            </p>
+
+            <p>
+              Where personal data is transferred outside Kenya, we will take
+              steps required by applicable data protection law to ensure that
+              the transfer has an appropriate legal basis and safeguards.
+            </p>
+          </section>
+
+          <section class="legal-section" id="security">
+            <h2>8. Data Security</h2>
+
+            <p>
+              We use reasonable technical and organisational measures intended
+              to protect personal information against unauthorised access, loss,
+              alteration, disclosure or misuse.
+            </p>
+
+            <p>
+              These measures may include access controls, authentication,
+              security rules, restricted administrative access and appropriate
+              safeguards provided by our service providers.
+            </p>
+
+            <p>
+              However, no internet transmission or electronic storage system can
+              be guaranteed to be completely secure.
+            </p>
+
+            <p>
+              You should use a strong, unique password, keep your login details
+              private and notify us promptly if you suspect that your account
+              has been compromised.
+            </p>
+          </section>
+
+          <section class="legal-section" id="retention">
+            <h2>9. How Long We Keep Your Information</h2>
+
+            <p>
+              We retain personal information only for as long as reasonably
+              necessary for the purposes described in this policy.
+            </p>
+
+            <p>
+              These purposes may include providing the Services, maintaining
+              account and transaction records, resolving disputes, enforcing our
+              Terms of Service and meeting legal obligations.
+            </p>
+
+            <p>
+              When information is no longer required, we will take reasonable
+              steps to delete, anonymise or securely dispose of it, subject to
+              lawful retention requirements, backup cycles and legitimate claims
+              or investigations.
+            </p>
+          </section>
+
+          <section class="legal-section" id="rights">
+            <h2>10. Your Privacy Rights</h2>
+
+            <p>
+              Subject to the conditions and limitations under applicable law,
+              you may have the right to:
+            </p>
+
+            <ul>
+              <li>Be informed about how your personal data is used.</li>
+
+              <li>Request access to personal information we hold about you.</li>
+
+              <li>
+                Request correction of inaccurate, incomplete or misleading
+                information.
+              </li>
+
+              <li>
+                Request deletion or erasure where the law gives you that right.
+              </li>
+
+              <li>
+                Object to or request restriction of certain processing
+                activities.
+              </li>
+
+              <li>Withdraw consent where processing is based on consent.</li>
+
+              <li>
+                Request data portability where the legal requirements apply.
+              </li>
+            </ul>
+
+            <p>
+              To exercise these rights, contact us through the official contact
+              channel published on the Edullumia website.
+            </p>
+
+            <p>
+              Please explain which right you wish to exercise and provide enough
+              information for us to identify your account.
+            </p>
+
+            <p>
+              We may need to verify your identity before responding. Requests
+              will be handled within the timeframes and conditions required by
+              law.
+            </p>
+
+            <p>
+              If you are dissatisfied with our response, you may lodge a
+              complaint with Kenya's Office of the Data Protection Commissioner
+              (ODPC).
+            </p>
+
+            <p>
+              You can find additional information through the following official
+              resources:
+            </p>
+
+            <ul>
+              <li>
+                <a
+                  href="https://www.odpc.go.ke/rights-of-a-data-subject/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  ODPC – Rights of a Data Subject
+                </a>
+              </li>
+
+              <li>
+                <a
+                  href="https://www.odpc.go.ke/file-a-complaint/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  ODPC – File a Complaint
+                </a>
+              </li>
+            </ul>
+          </section>
+
+          <section class="legal-section" id="cookies">
+            <h2>11. Cookies and Similar Technologies</h2>
+
+            <p>
+              Edullumia may use essential browser storage, cookies or similar
+              technologies where needed for sign-in, security, remembering basic
+              preferences or making the website function.
+            </p>
+
+            <p>
+              Third-party services integrated into the platform may also use
+              technologies necessary to provide their services.
+            </p>
+
+            <p>
+              If we introduce analytics, advertising or other non-essential
+              tracking technologies, we will provide appropriate information and
+              obtain consent where required by law.
+            </p>
+
+            <p>
+              You can manage cookies through your browser settings, although
+              blocking essential storage may affect certain platform functions.
+            </p>
+          </section>
+
+          <section class="legal-section" id="children">
+            <h2>12. Children's Privacy</h2>
+
+            <p>
+              Edullumia is designed primarily for teachers and educators. It is
+              not intended to invite children to create accounts.
+            </p>
+
+            <p>
+              We do not knowingly seek to collect personal information directly
+              from children through teacher account registration.
+            </p>
+
+            <p>
+              Teachers should not upload or enter identifiable learner
+              information into the platform unless a feature expressly permits
+              it, a lawful basis exists and appropriate safeguards are in place.
+            </p>
+
+            <p>
+              If you believe a child has provided personal information to
+              Edullumia, please contact us so that we can review the matter and
+              take appropriate action.
+            </p>
+          </section>
+
+          <section class="legal-section" id="updates">
+            <h2>13. Changes to This Privacy Policy</h2>
+
+            <p>
+              We may update this Privacy Policy when our services, data
+              practices or legal requirements change.
+            </p>
+
+            <p>
+              The updated version will be published on this page with a revised
+              last-updated date.
+            </p>
+
+            <p>
+              Where a change materially affects how we use personal information,
+              we will take reasonable steps to notify affected users or obtain
+              consent where required.
+            </p>
+          </section>
+
+          <section class="legal-section" id="contact">
+            <h2>14. Contact and Privacy Complaints</h2>
+
+            <p>
+              For privacy questions, data requests or concerns about how your
+              information is handled, contact Edullumia using the official
+              contact channel published on our website.
+            </p>
+
+            <p>
+              You may also contact the Office of the Data Protection
+              Commissioner of Kenya.
+            </p>
+
+            <ul>
+              <li>
+                <a
+                  href="https://www.odpc.go.ke/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Office of the Data Protection Commissioner
+                </a>
+              </li>
+
+              <li>
+                <a
+                  href="https://www.odpc.go.ke/file-a-complaint/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Submit a Privacy Complaint
+                </a>
+              </li>
+            </ul>
+
+            <div class="notice">
+              <strong>Your privacy is important to us.</strong>
+
+              <br /><br />
+
+              We are committed to handling personal information responsibly and
+              continuously improving our data protection practices.
+            </div>
+          </section>
+        </article>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <p>© 2026 Edullumia. All rights reserved.</p>
+
+        <div class="footer-links">
+          <a href="index.html">Home</a>
+
+          <a href="terms.html">Terms of Service</a>
+
+          <a href="privacy.html">Privacy Policy</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

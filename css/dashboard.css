@@ -1,0 +1,154 @@
+/* Edullumia dashboard. Loaded after builder.css, which supplies the colour tokens,
+   fonts, header, cards, buttons and form controls. */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 9px 18px;
+  font: 500 14.5px Inter, sans-serif;
+  color: var(--ink);
+  background: transparent;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:hover {
+  border-color: var(--muted);
+}
+.btn.main {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--on-ink);
+}
+.btn.sm {
+  font-size: 12.5px;
+  padding: 4px 14px;
+}
+
+.gate {
+  max-width: 480px;
+  margin: 56px auto;
+  text-align: center;
+  padding: 36px 28px;
+}
+.gate h1 {
+  margin-bottom: 8px;
+}
+.gate p {
+  margin: 0 0 20px;
+}
+
+.dash-head {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.dash-head h1,
+.dash-head p {
+  margin: 0;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+.tile {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px 20px;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  margin: 28px 0 20px;
+}
+.tabs button {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  padding: 10px 14px;
+  margin-bottom: -1px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.tabs button:hover:not(:disabled) {
+  color: var(--ink);
+  border-color: transparent;
+  border-bottom-color: var(--line);
+}
+.tabs button[aria-selected="true"] {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+
+.sch {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  margin-bottom: 10px;
+}
+.sch .nm {
+  flex: 1;
+  min-width: 220px;
+}
+.sch .nm b {
+  font-weight: 600;
+}
+
+.empty {
+  text-align: center;
+  padding: 40px 20px;
+}
+.empty p {
+  max-width: 44ch;
+  margin: 0 auto 18px;
+}
+.empty p:last-child {
+  margin-bottom: 0;
+}
+
+.acct {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.acct h2 {
+  margin: 0 0 2px;
+}
+.acct-actions {
+  margin: 20px 0 0;
+}
+.ava {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--line);
+  display: grid;
+  place-items: center;
+  font: 600 24px Fraunces, Georgia, serif;
+  color: var(--ink);
+}
+.ava img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}

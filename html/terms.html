@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Terms of Service | Edullumia</title>
+    <meta
+      name="description"
+      content="Read the terms and conditions governing your use of Edullumia educational resources and services."
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --bg: #f7f5f0;
+        --surface: #ffffff;
+        --text: #252421;
+        --muted: #68645d;
+        --accent: #a94f17;
+        --accent-light: #f5e9df;
+        --border: #e7e1d8;
+        --shadow: 0 8px 30px rgba(40, 32, 20, 0.035);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 110px;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: "DM Sans", sans-serif;
+        line-height: 1.75;
+      }
+
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      /* HEADER */
+
+      .header {
+        width: 100%;
+        background: var(--bg);
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+
+      .nav {
+        max-width: 1220px;
+        margin: auto;
+        min-height: 76px;
+        padding: 0 25px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .logo {
+        font-family: "Playfair Display", serif;
+        font-size: 27px;
+        font-weight: 700;
+        color: var(--text);
+        letter-spacing: -1px;
+      }
+
+      .logo span {
+        color: var(--accent);
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 30px;
+      }
+
+      .nav-links a {
+        color: var(--muted);
+        font-size: 15px;
+        font-weight: 500;
+        transition: color 0.2s;
+      }
+
+      .nav-links a:hover,
+      .nav-links a.active {
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      /* PAGE INTRO */
+
+      .page-intro {
+        max-width: 1220px;
+        margin: auto;
+        padding: 75px 25px 45px;
+      }
+
+      .eyebrow {
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-bottom: 16px;
+      }
+
+      .page-intro h1 {
+        font-family: "Playfair Display", serif;
+        font-size: clamp(38px, 5vw, 58px);
+        line-height: 1.15;
+        font-weight: 600;
+        letter-spacing: -1.5px;
+        margin-bottom: 18px;
+      }
+
+      .page-intro p {
+        max-width: 690px;
+        color: var(--muted);
+        font-size: 16px;
+      }
+
+      .updated {
+        margin-top: 22px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      /* MAIN LAYOUT */
+
+      .main-layout {
+        max-width: 1220px;
+        margin: 15px auto 90px;
+        padding: 0 25px;
+        display: grid;
+        grid-template-columns: 260px 1fr;
+        gap: 30px;
+        align-items: start;
+      }
+
+      /* TABLE OF CONTENTS */
+
+      .toc {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        padding: 25px;
+        position: sticky;
+        top: 100px;
+      }
+
+      .toc h3 {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: var(--muted);
+        margin-bottom: 17px;
+      }
+
+      .toc ol {
+        padding-left: 19px;
+      }
+
+      .toc li {
+        margin: 9px 0;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--muted);
+      }
+
+      .toc a {
+        color: inherit;
+      }
+
+      .toc a:hover {
+        color: var(--accent);
+      }
+
+      /* LEGAL CONTENT */
+
+      .legal-content {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 17px;
+        padding: 48px;
+        box-shadow: var(--shadow);
+      }
+
+      .notice {
+        background: var(--accent-light);
+        border-left: 3px solid var(--accent);
+        padding: 17px 20px;
+        margin-bottom: 35px;
+        border-radius: 3px;
+        font-size: 14px;
+        color: var(--text);
+      }
+
+      .legal-section {
+        padding-bottom: 29px;
+        margin-bottom: 29px;
+        border-bottom: 1px solid var(--border);
+        scroll-margin-top: 110px;
+      }
+
+      .legal-section:last-child {
+        border: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+      }
+
+      .legal-section h2 {
+        font-family: "Playfair Display", serif;
+        font-size: 23px;
+        font-weight: 600;
+        margin-bottom: 13px;
+        line-height: 1.35;
+      }
+
+      .legal-section p {
+        color: #555149;
+        font-size: 14.5px;
+        margin-bottom: 13px;
+      }
+
+      .legal-section ul {
+        padding-left: 23px;
+        margin: 12px 0;
+      }
+
+      .legal-section li {
+        color: #555149;
+        font-size: 14.5px;
+        margin-bottom: 8px;
+      }
+
+      /* FOOTER */
+
+      .footer {
+        border-top: 1px solid var(--border);
+        background: var(--bg);
+      }
+
+      .footer-inner {
+        max-width: 1220px;
+        margin: auto;
+        padding: 28px 25px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+      }
+
+      .footer-inner p {
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .footer-links {
+        display: flex;
+        gap: 23px;
+        flex-wrap: wrap;
+      }
+
+      .footer-links a {
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .footer-links a:hover {
+        color: var(--accent);
+      }
+
+      /* RESPONSIVE */
+
+      @media (max-width: 850px) {
+        .main-layout {
+          grid-template-columns: 1fr;
+        }
+
+        .toc {
+          position: static;
+        }
+
+        .toc ol {
+          columns: 2;
+        }
+
+        .legal-content {
+          padding: 30px;
+        }
+      }
+
+      @media (max-width: 550px) {
+        .nav {
+          min-height: 68px;
+          padding: 0 18px;
+        }
+
+        .logo {
+          font-size: 23px;
+        }
+
+        .nav-links {
+          gap: 15px;
+        }
+
+        .nav-links a {
+          font-size: 13px;
+        }
+
+        .page-intro {
+          padding: 50px 20px 30px;
+        }
+
+        .main-layout {
+          padding: 0 15px;
+          margin-bottom: 55px;
+        }
+
+        .legal-content {
+          padding: 23px 19px;
+        }
+
+        .legal-section h2 {
+          font-size: 20px;
+        }
+
+        .toc ol {
+          columns: 1;
+        }
+
+        .footer-inner {
+          padding: 25px 20px;
+        }
+      }
+
+      @media print {
+        .header,
+        .toc,
+        .footer {
+          display: none;
+        }
+
+        .main-layout {
+          display: block;
+        }
+
+        .legal-content {
+          border: none;
+          box-shadow: none;
+        }
+
+        body {
+          background: white;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header class="header">
+      <nav class="nav">
+        <a href="index.html" class="logo"> Edullumia<span>.</span> </a>
+
+        <div class="nav-links">
+          <a href="index.html">Home</a>
+          <a href="terms.html" class="active">Terms</a>
+          <a href="privacy.html">Privacy</a>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <section class="page-intro">
+        <div class="eyebrow">EDULLUMIA · LEGAL</div>
+
+        <h1>Terms of Service</h1>
+
+        <p>
+          These terms explain the rules and conditions governing your access to
+          Edullumia and your use of our educational resources and services.
+        </p>
+
+        <div class="updated">
+          Effective date: 3 December 2026 &nbsp; · &nbsp; Last updated: 3
+          December 2026
+        </div>
+      </section>
+
+      <div class="main-layout">
+        <aside class="toc">
+          <h3>On this page</h3>
+
+          <ol>
+            <li><a href="#acceptance">Acceptance of Terms</a></li>
+            <li><a href="#about">About Edullumia</a></li>
+            <li><a href="#accounts">Accounts and Eligibility</a></li>
+            <li><a href="#resources">Educational Resources</a></li>
+            <li><a href="#payments">Prices and Payments</a></li>
+            <li><a href="#refunds">Refunds and Access Issues</a></li>
+            <li><a href="#ownership">Intellectual Property</a></li>
+            <li><a href="#conduct">Acceptable Use</a></li>
+            <li><a href="#availability">Service Availability</a></li>
+            <li><a href="#disclaimer">Educational Disclaimer</a></li>
+            <li><a href="#liability">Limitation of Liability</a></li>
+            <li><a href="#termination">Account Termination</a></li>
+            <li><a href="#law">Governing Law</a></li>
+            <li><a href="#changes">Changes and Contact</a></li>
+          </ol>
+        </aside>
+
+        <article class="legal-content">
+          <div class="notice">
+            <strong>Please read these terms carefully.</strong>
+            By creating an account, accessing or purchasing resources on
+            Edullumia, you agree to these Terms of Service. If you do not agree,
+            please do not use the platform.
+          </div>
+
+          <section class="legal-section" id="acceptance">
+            <h2>1. Acceptance of Terms</h2>
+
+            <p>
+              These Terms of Service ("Terms") govern your access to and use of
+              the Edullumia website, account features and educational resources
+              (collectively referred to as the "Services").
+            </p>
+
+            <p>
+              "Edullumia", "we", "us" and "our" refer to the operator of the
+              Edullumia platform. "You" or "user" refers to anyone who visits,
+              registers for or uses the Services.
+            </p>
+
+            <p>
+              By using Edullumia, you confirm that you have read and agree to
+              these Terms and our
+              <a href="privacy.html">Privacy Policy</a>.
+            </p>
+          </section>
+
+          <section class="legal-section" id="about">
+            <h2>2. About Edullumia</h2>
+
+            <p>
+              Edullumia is an educational resource platform designed to support
+              teachers and educators by providing access to teaching materials,
+              including schemes of work and other educational resources.
+            </p>
+
+            <p>
+              Our goal is to make educational planning more accessible,
+              organised and convenient.
+            </p>
+
+            <p>
+              Edullumia is an independent platform. Unless expressly stated
+              otherwise, it is not operated by, endorsed by or affiliated with
+              the Kenya Institute of Curriculum Development (KICD), the Ministry
+              of Education, or any school, publisher or examination body.
+            </p>
+          </section>
+
+          <section class="legal-section" id="accounts">
+            <h2>3. Accounts and Eligibility</h2>
+
+            <p>
+              To access certain features and resources, you may be required to
+              create an account.
+            </p>
+
+            <p>When creating an account, you agree to:</p>
+
+            <ul>
+              <li>Provide accurate, current and complete information.</li>
+              <li>Keep your account information reasonably up to date.</li>
+              <li>Maintain the confidentiality of your login credentials.</li>
+              <li>
+                Take responsibility for activity conducted through your account.
+              </li>
+              <li>Notify us promptly if you suspect unauthorised access.</li>
+            </ul>
+
+            <p>
+              You must not impersonate another person, create accounts using
+              another person's information, or share account credentials in a
+              manner that enables unauthorised access.
+            </p>
+
+            <p>
+              You must be legally capable of entering into a binding agreement.
+              Users under 18 should use the Services only with the involvement
+              and permission of a parent or guardian.
+            </p>
+          </section>
+
+          <section class="legal-section" id="resources">
+            <h2>4. Educational Resources and Permitted Use</h2>
+
+            <p>
+              Edullumia may provide both free and paid educational resources.
+              These may include schemes of work and other teaching materials.
+            </p>
+
+            <p>
+              Unless otherwise stated, purchasing a resource grants the
+              individual account holder a limited, non-exclusive and
+              non-transferable permission to access and use that resource for
+              their own teaching and professional preparation.
+            </p>
+
+            <p>You may not, without our prior written permission:</p>
+
+            <ul>
+              <li>Resell or commercially redistribute paid resources.</li>
+              <li>Share paid download links with unauthorised users.</li>
+              <li>Republish substantial portions of paid materials.</li>
+              <li>Remove copyright notices or ownership information.</li>
+              <li>
+                Use automated methods to scrape or download resources in bulk.
+              </li>
+              <li>Claim Edullumia materials as your own original work.</li>
+            </ul>
+
+            <p>
+              You may print or make working copies of resources for your own
+              classroom use where the applicable resource licence permits it.
+            </p>
+
+            <p>
+              Any additional licence conditions displayed alongside a particular
+              resource will apply to that resource.
+            </p>
+          </section>
+
+          <section class="legal-section" id="payments">
+            <h2>5. Prices and Payments</h2>
+
+            <p>
+              Prices are displayed in Kenyan Shillings (KES) unless otherwise
+              indicated.
+            </p>
+
+            <p>
+              Edullumia may offer individual resource purchases, free resources,
+              bundles or other access arrangements. The price displayed
+              immediately before payment applies to that transaction.
+            </p>
+
+            <p>
+              Where payment is made through mobile money or another payment
+              channel, you are responsible for providing the correct payment
+              details and following the payment provider's instructions.
+            </p>
+
+            <p>
+              Access to paid resources may be granted after we have reasonably
+              verified receipt of the correct payment amount.
+            </p>
+
+            <p>
+              Initiating a payment or submitting a payment screenshot does not
+              automatically constitute confirmed payment.
+            </p>
+
+            <p>
+              Never share your M-Pesa PIN, password or one-time security code
+              with Edullumia or anyone claiming to represent us.
+            </p>
+
+            <p>
+              Third-party payment providers operate under their own terms and
+              privacy policies. We are not responsible for delays or outages
+              within their payment networks.
+            </p>
+          </section>
+
+          <section class="legal-section" id="refunds">
+            <h2>6. Refunds and Access Issues</h2>
+
+            <p>
+              If you are charged more than once for the same purchase, pay an
+              incorrect amount, or complete payment without receiving the
+              purchased resource, please contact us.
+            </p>
+
+            <p>
+              Provide your account email, resource name, transaction date,
+              amount and payment reference when reporting a payment issue. Never
+              include your PIN or other payment credentials.
+            </p>
+
+            <p>
+              We will review the information and, where appropriate, correct
+              access, arrange a refund or provide another reasonable resolution.
+            </p>
+
+            <p>
+              Because digital resources may become accessible immediately after
+              purchase, a change of mind after access has been supplied may not
+              automatically qualify for a refund.
+            </p>
+
+            <p>
+              Nothing in this section limits any rights or remedies available to
+              you under applicable Kenyan law.
+            </p>
+          </section>
+
+          <section class="legal-section" id="ownership">
+            <h2>7. Intellectual Property</h2>
+
+            <p>
+              Unless otherwise indicated, the Edullumia website, branding,
+              design, original text and resources created by or for Edullumia
+              are owned by or licensed to the platform operator.
+            </p>
+
+            <p>
+              These materials are protected by applicable intellectual-property
+              laws.
+            </p>
+
+            <p>
+              Third-party names, curriculum references, trademarks and materials
+              remain the property of their respective owners. Their appearance
+              on Edullumia does not imply endorsement of our platform.
+            </p>
+
+            <p>
+              If you believe material on Edullumia infringes your
+              intellectual-property rights, please contact us with details of
+              the material and the rights concerned.
+            </p>
+          </section>
+
+          <section class="legal-section" id="conduct">
+            <h2>8. Acceptable Use</h2>
+
+            <p>You agree not to use Edullumia to:</p>
+
+            <ul>
+              <li>Engage in unlawful activities.</li>
+              <li>
+                Infringe another person's intellectual-property or privacy
+                rights.
+              </li>
+              <li>Distribute malware or harmful software.</li>
+              <li>Attempt unauthorised access to platform systems.</li>
+              <li>Interfere with platform security or other users' access.</li>
+              <li>Misrepresent your identity or payment status.</li>
+              <li>Exploit platform features for fraudulent purposes.</li>
+            </ul>
+
+            <p>
+              We may investigate suspected misuse and take appropriate action,
+              including restricting access or referring unlawful conduct to
+              relevant authorities where required.
+            </p>
+          </section>
+
+          <section class="legal-section" id="availability">
+            <h2>9. Service Availability and Changes</h2>
+
+            <p>
+              We aim to keep Edullumia accessible and functional. However,
+              uninterrupted access cannot be guaranteed.
+            </p>
+
+            <p>
+              Maintenance, technical problems, internet connectivity issues,
+              security incidents or circumstances outside our reasonable control
+              may temporarily affect the Services.
+            </p>
+
+            <p>
+              We may add, modify, suspend or discontinue features, resources or
+              access arrangements. Where a change materially affects an existing
+              purchase, we will take reasonable steps to address the impact,
+              subject to applicable law and the circumstances.
+            </p>
+          </section>
+
+          <section class="legal-section" id="disclaimer">
+            <h2>10. Educational Information and Disclaimer</h2>
+
+            <p>
+              Edullumia resources are intended to support teachers' planning and
+              professional work. They are not a substitute for a teacher's
+              professional judgement, current official curriculum designs,
+              school policies or instructions issued by relevant education
+              authorities.
+            </p>
+
+            <p>
+              Although we aim to provide accurate, useful and relevant
+              resources, curriculum requirements and school practices may
+              change.
+            </p>
+
+            <p>
+              You are responsible for checking that a resource is suitable for
+              your learners, grade, subject, term and current requirements
+              before relying on it.
+            </p>
+
+            <p>
+              No resource should be treated as an official government
+              publication unless it is clearly identified as such and that
+              status can be verified.
+            </p>
+
+            <p>
+              We do not guarantee that every resource will be error-free,
+              satisfy every school's requirements or produce a particular
+              educational outcome.
+            </p>
+          </section>
+
+          <section class="legal-section" id="liability">
+            <h2>11. Limitation of Liability</h2>
+
+            <p>
+              Nothing in these Terms excludes or limits liability where doing so
+              would be unlawful, including liability that cannot be excluded
+              under applicable Kenyan law.
+            </p>
+
+            <p>
+              To the extent permitted by law, Edullumia will not be liable for
+              indirect or consequential losses, loss of profits, loss of data or
+              disruptions arising from third-party service failures or your
+              inability to access the Services.
+            </p>
+
+            <p>
+              This section does not remove any rights you have under applicable
+              consumer protection laws.
+            </p>
+          </section>
+
+          <section class="legal-section" id="termination">
+            <h2>12. Account Suspension and Termination</h2>
+
+            <p>
+              You may stop using Edullumia at any time and may request account
+              closure by contacting us.
+            </p>
+
+            <p>
+              We may suspend or terminate access where we reasonably believe
+              that you have materially breached these Terms, engaged in fraud or
+              unlawful conduct, threatened platform security or created a risk
+              to other users.
+            </p>
+
+            <p>
+              Where appropriate, we will provide notice and an opportunity to
+              resolve the issue.
+            </p>
+
+            <p>
+              Provisions concerning intellectual property, outstanding
+              obligations, disclaimers, liability and dispute resolution will
+              continue to apply where necessary after termination.
+            </p>
+          </section>
+
+          <section class="legal-section" id="law">
+            <h2>13. Governing Law and Disputes</h2>
+
+            <p>These Terms are governed by the laws of Kenya.</p>
+
+            <p>
+              If you have a concern or dispute relating to Edullumia, please
+              contact us first so that we can attempt to resolve the matter
+              informally.
+            </p>
+
+            <p>
+              Disputes that cannot be resolved informally may be referred to the
+              courts or other competent dispute-resolution bodies in Kenya.
+            </p>
+          </section>
+
+          <section class="legal-section" id="changes">
+            <h2>14. Changes to These Terms and Contact</h2>
+
+            <p>
+              We may update these Terms to reflect changes to our Services,
+              business practices or applicable laws.
+            </p>
+
+            <p>
+              Updated versions will be published on this page with a revised
+              effective or last-updated date.
+            </p>
+
+            <p>
+              Where a change is material, we will take reasonable steps to bring
+              it to users' attention.
+            </p>
+
+            <p>
+              Continued use of Edullumia after revised Terms take effect
+              constitutes acceptance of the updated Terms, to the extent
+              permitted by law.
+            </p>
+
+            <div class="notice">
+              <strong>Questions about these Terms?</strong>
+              <br /><br />
+              Contact Edullumia through the official contact channel published
+              on our website.
+            </div>
+          </section>
+        </article>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <p>© 2026 Edullumia. All rights reserved.</p>
+
+        <div class="footer-links">
+          <a href="index.html">Home</a>
+          <a href="terms.html">Terms of Service</a>
+          <a href="privacy.html">Privacy Policy</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -41,3 +41,14 @@ pnpm-debug.log*
 !.vscode/extensions.json
 .idea
 .DS_Store
+# local experiments
+# unused Vite/React leftovers (kept locally, not published)
+src/
+public/
+package.json
+package-lock.json
+vite.config.js
+components.json
+eslint.config.js
+jsconfig.json
+ai-test/
