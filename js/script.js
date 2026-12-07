@@ -11,7 +11,7 @@ an.querySelector('button').onclick=function(){an.hidden=true;try{localStorage.se
 /* search palette (sample data until the curriculum index exists) */
 var D=['Grade 6 English: Listening and Speaking','Grade 6 English: Reading','Grade 1 Mathematics: Numbers','Grade 2 Kiswahili: Kusikiliza na Kuzungumza','Grade 4 Science and Technology: Living things','Grade 8 Social Studies: Map reading'];
 var dl=document.getElementById('search'),q=document.getElementById('q'),rs=document.getElementById('rs');
-function draw(){var v=q.value.toLowerCase();rs.innerHTML='';D.filter(function(x){return x.toLowerCase().indexOf(v)>-1}).slice(0,6).forEach(function(x){var li=document.createElement('li'),a=document.createElement('a');var m=/^Grade (\d+) (.+?):/.exec(x);a.href=m?link(+m[1]-1,m[2]):'#';;a.textContent=x;li.appendChild(a);rs.appendChild(li)})}
+function draw(){var v=q.value.toLowerCase().trim(),n=0;rs.innerHTML='';if(!v)return;SCHEMES.forEach(function(G,i){G.s.forEach(function(x){var t=G.g+' '+x;if(n<8&&t.toLowerCase().indexOf(v)>-1){n++;var li=document.createElement('li'),a=document.createElement('a');a.href=link(i,x);a.textContent=t;li.appendChild(a);rs.appendChild(li)}})});if(!n){var li=document.createElement('li');li.textContent='Nothing found yet. More subjects are added regularly.';rs.appendChild(li)}}
 function openS(){draw();dl.showModal();q.focus()}
 document.getElementById('sbtn').onclick=openS;q.oninput=draw;
 dl.addEventListener('click',function(e){if(e.target===dl)dl.close()});
@@ -19,11 +19,13 @@ addEventListener('keydown',function(e){if((e.metaKey||e.ctrlKey)&&e.key.toLowerC
 
 var $=function(q){return document.querySelector(q)};
 /* ---- Schemes menu data: edit to match what is in Firestore ---- */
-var LOWER=['English','Kiswahili','Mathematics','Environmental Activities','Creative Activities','CRE','IRE'];
-var UPPER=['English','Kiswahili','Mathematics','Science and Technology','Social Studies','Agriculture and Nutrition','Creative Arts','CRE','IRE'];
-var JUNIOR=['English','Kiswahili','Mathematics','Integrated Science','Social Studies','Agriculture and Nutrition','Pre-Technical Studies','Creative Arts and Sports','CRE','IRE'];
-var SENIOR=['Biology','Chemistry','Business Studies','Community Service Learning','Kiswahili Lugha'];
-var SCHEMES=[LOWER,LOWER,LOWER,UPPER,UPPER,UPPER,JUNIOR,JUNIOR,JUNIOR,SENIOR].map(function(list,i){return{g:'Grade '+(i+1),s:list}});
+var G1=['CRE','Creative Activities','English','Environmental Activities','IRE','Indigenous Languages','Kiswahili','Mathematics'];
+var G4=['Agriculture and Nutrition','CRE','Creative Arts','English','IRE','Kiswahili','Science and Technology','Social Studies'];
+var G5=['Agriculture and Nutrition','CRE','Creative Arts','English','IRE','Kiswahili','Mathematics','Science and Technology','Social Studies'];
+var G7=['Agriculture and Nutrition','CRE','Creative Arts and Sports','English','IRE','Integrated Science','Kiswahili','Mathematics','Pre-Technical Studies','Social Studies'];
+var G9=['Agriculture and Nutrition','CRE','Creative Arts and Sports','English','IRE','Indigenous Languages','Integrated Science','Kiswahili','Mandarin','Mathematics','Pre-Technical Studies','Social Studies'];
+var G10=['Agriculture','Aviation Technology','Biology','Building Construction','Business Studies','Chemistry','Community Service Learning','Fasihi ya Kiswahili','Geography','History and Citizenship','Home Science','ICT','IRE','Indigenous Language','Kiswahili Lugha','Literature in English','Metal Technology','Music Dance','Physics','Theatre Film'];
+var SCHEMES=[G1,G1,G1,G4,G5,G5,G7,G7,G9,G10].map(function(list,i){return{g:'Grade '+(i+1),s:list}});
 function slug(t){return t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 function link(i,x){return 'scheme-builder.html?grade='+(i+1)+'&subject='+slug(x)}
 /* ---- desktop mega menu ---- */

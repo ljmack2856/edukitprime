@@ -9,7 +9,9 @@ service cloud.firestore {
       return d.ownerId == request.auth.uid && d.status in ['draft', 'archived']
         && d.title is string && d.title.size() <= 120 && d.version is int;
     }
-
+       function okText(d, k, n) {
+      return !(k in d) || (d[k] is string && d[k].size() <= n);
+    }
     // USER ACCOUNTS (unchanged)
     match /users/{userId} {
       allow read: if isOwner(userId);
@@ -67,7 +69,25 @@ service cloud.firestore {
         allow write: if false;
       }
     }
-
+    // PRIVATE FEEDBACK: signed-in teachers can send ratings, problem reports and subject requests.
+    // Nobody can read them from the browser; read them in the Firebase console.
+    match /feedback/{fid} {
+      allow create, update: if isSignedIn()
+        && request.resource.data.keys().hasAll(['uid', 'type', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['uid', 'type', 'bundleId', 'grade', 'subject', 'subStrandId', 'lessonKey', 'rating', 'comment', 'updatedAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.type in ['rating', 'problem', 'request']
+        && fid.matches('^' + request.resource.data.type + '_' + request.auth.uid + '_.*')
+        && request.resource.data.updatedAt == request.time
+        && (!('rating' in request.resource.data) || request.resource.data.rating in ['up', 'down'])
+        && okText(request.resource.data, 'comment', 500)
+        && okText(request.resource.data, 'bundleId', 100)
+        && okText(request.resource.data, 'grade', 60)
+        && okText(request.resource.data, 'subject', 80)
+        && okText(request.resource.data, 'subStrandId', 40)
+        && okText(request.resource.data, 'lessonKey', 60);
+      allow read, delete: if false;
+    }
     // Everything else remains inaccessible from the client.
     match /{document=**} {
       allow read, write: if false;

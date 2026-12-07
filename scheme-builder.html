@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -11,6 +11,22 @@
       name="description"
       content="Build your CBC scheme of work: choose class, subject and term, set your school week, and check every sub-strand before you download."
     />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Edullumia" />
+    <meta property="og:locale" content="en_KE" />
+    <meta property="og:title" content="TITLE" />
+    <meta property="og:description" content="DESCRIPTION" />
+    <meta
+      property="og:image"
+      content="https://edullumia.co.ke/assets/og-image.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Edullumia: schemes of work, ready in minutes"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -23,7 +39,26 @@
         if (t) document.documentElement.dataset.theme = t;
       } catch (e) {}
     </script>
-    <link rel="stylesheet" href="../css/builder.css" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="/assets/favicon-32.png"
+    />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <meta
+      name="theme-color"
+      content="#f7f5f0"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#1b1a17"
+      media="(prefers-color-scheme: dark)"
+    />
+    <link rel="stylesheet" href="css/builder.css" />
   </head>
   <body>
     <header class="hdr noprint">
@@ -114,7 +149,8 @@
         Five short steps: choose your class and term, set your school week,
         decide what to cover, check each sub-strand, then create your scheme.
         Your draft saves itself in this browser, or to your account when you
-        sign in. Prices and the example payment are placeholders.
+        sign in. You can preview and edit your scheme free. You pay only when
+        you print or download it.
       </p>
       <div id="bar" class="row noprint"></div>
       <div id="cur" class="mut noprint"></div>
@@ -301,7 +337,7 @@
                 type="text"
                 data-s="book"
                 maxlength="80"
-                placeholder="e.g. Oxford Learner’s Book 6"
+                placeholder="e.g. Oxford Learnerâ€™s Book 6"
             /></label>
           </div>
           <div class="mut">
@@ -345,7 +381,7 @@
           <p class="mut">
             Untick a sub-strand to skip it. The number box on the right is the
             number of lessons: type a number to fix it, or 0 to leave the
-            sub-strand out. Restore returns one sub-strand to the design’s
+            sub-strand out. Restore returns one sub-strand to the designâ€™s
             suggestion. The pg. box takes the textbook pages for that
             sub-strand, and Methods sets its assessment methods.
           </p>
@@ -370,8 +406,8 @@
       endorsed by KICD.
     </footer>
 
-    <script src="../js/scheme-edits.js"></script>
-    <script src="../js/scheme-builder.js"></script>
-    <script src="../js/auth-nav.js" defer></script>
+    <script src="js/scheme-edits.js"></script>
+    <script src="js/scheme-builder.js"></script>
+    <script src="js/auth-nav.js" defer></script>
   </body>
 </html>
