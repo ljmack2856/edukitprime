@@ -733,3 +733,13 @@ label:has(> [data-s="closeWeeks"]) { display:block; width:100%; padding:12px; bo
   .menu-who { display:block; font-weight:600; overflow-wrap:anywhere; }
   #bar #signout, #bar .mut:has(+ #signout) { display:none; }
 }
+@media screen and (max-width:640px) {
+  .hdr-links .linkbtn { text-align:left; }
+  #scheme table.doc, #scheme table.doc thead, #scheme table.doc tbody,
+  #scheme table.doc tr, #scheme table.doc td { display:block; width:100%; }
+  #scheme table.doc thead tr:nth-child(2) { display:none; }
+  #scheme table.doc tr { border:1px solid var(--line); border-radius:14px; margin:0 0 12px; padding:10px 12px; }
+  #scheme table.doc td { border:0; padding:4px 0; font-size:14px; }
+  #scheme table.doc td:empty { display:none; }
+  #scheme table.doc tr.les td::before { content:attr(data-l); display:block; font-size:11px; font-weight:600; color:var(--accent); text-transform:uppercase; white-space:normal; }
+}

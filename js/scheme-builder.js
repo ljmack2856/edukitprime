@@ -1867,6 +1867,11 @@ function renderScheme() {
   renderBar();
 }
 function hd() {
+    document.querySelectorAll("#scheme table.doc tbody tr").forEach((tr) => {
+    if (tr.cells.length !== 10) return;
+    tr.classList.add("les");
+    [...tr.cells].forEach((td, i) => (td.dataset.l = LBL().cols[i]));
+  });
   const c = compute(),
     real = c.a.items.filter((i) => i.u),
     f = real[0],
