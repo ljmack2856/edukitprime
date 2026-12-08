@@ -885,7 +885,7 @@ function applyPaste() {
   $("pgMsg").textContent =
     ok +
     " sub-strand(s) updated." +
-    (bad.length ? " Not recognised: " + bad.slice(0, 5).join(" | ") + (bad.length > 5 ? " ..." : "") : "");
+    (bad.length ? " Not recognised: " + bad.slice(0, 5).join(" | ") + (bad.length > 5 ? " ..." : "") + ". Use numbers from your list, e.g. " + D[0].id + ": 12-15" : "");
   renderAdjust();
 }
 
@@ -1320,8 +1320,8 @@ function specialBlocks() {
   const atOpen = !st.loaded || st.start === st.loaded.start,
     atClose = !st.loaded || st.end === st.loaded.end,
     n = Math.max(0, Math.min(2, parseInt(st.closeWeeks) || 0));
-  if (st.openWeek && atOpen)
-    out.push({ from: st.start, to: iso(Math.min(e, mon(s) + 6 * DAY)), reason: "OPENING/PREPARATION" });
+  
+    
   if (n && atClose)
     out.push({
       from: iso(Math.max(s, mon(e) - (n - 1) * 7 * DAY)),
@@ -1641,11 +1641,12 @@ function renderAdjust() {
     : "";
   $("pt").textContent = "Lessons per week: " + st.pat.slice(0, 5).reduce((s, n) => s + n, 0);
   $("bmsg").innerHTML = st.bmsg ? `<div class="warn">${esc(st.bmsg)}</div>` : "";
-  $("blk").innerHTML = st.blocked
-    .map(
-      (b, i) =>
-        `<div class="li"><span class="nm">${esc(fmt(b.from))} to ${esc(fmt(b.to))} · ${esc(b.reason || "No lessons")}${b.official ? " (official calendar)" : ""}</span><button data-rm="${i}">Remove</button></div>`,
-    )
+    $("blk").innerHTML = st.blocked
+    .map((b, i) =>
+      `<div class="li"><span class="nm">${esc(b.reason || "No lessons")}${b.official ? " (change if your school differs)" : ""}</span>` +
+      `<label>From<input type="date" data-bd="from" data-i="${i}" value="${esc(b.from)}"></label>` +
+      `<label>To<input type="date" data-bd="to" data-i="${i}" value="${esc(b.to)}"></label>` +
+      `<button data-rm="${i}">Remove</button></div>`)
     .join("");
   $("list").innerHTML = c.inR
     .map((u) => {
@@ -2105,6 +2106,14 @@ document.addEventListener("change", (e) => {
     } else st.lock[d.n] = v;
   } else if (d.aa) tog(st.assessAll, d.aa, t.checked, COMMON_ASSESS);
   else if (d.ra) tog(st.resAll, d.ra, t.checked, RES_ORDER);
+    else if (d.bd) {
+    const b = st.blocked[+d.i];
+    if (t.value) {
+      b[d.bd] = t.value;
+      if (b.to < b.from) b[d.bd === "from" ? "to" : "from"] = t.value;
+      st.src = "Teacher-adjusted";
+    }
+  }
   else if (d.hw) {
     if (t.checked) st.holidayWork[d.hw] = true;
     else delete st.holidayWork[d.hw];

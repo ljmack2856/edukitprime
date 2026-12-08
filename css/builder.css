@@ -715,3 +715,6 @@ details > textarea { width: calc(100% - 32px); }
     color-scheme: light;
   }
 }
+label:has(> [data-s="closeWeeks"]) { display:block; width:100%; padding:12px; border:2px solid #d4894f; border-radius:14px; font-weight:600; }
+#blk .li { flex-wrap:wrap; }
+#blk .li .nm { flex-basis:100%; }
