@@ -1674,11 +1674,12 @@ function renderAdjust() {
     .join("");
   const cvm = st.cover;
   $("from").parentElement.hidden = cvm === "term";
-  $("fromLesson").parentElement.hidden = cvm !== "rest";
+  $("fromLesson").closest("label").hidden = cvm !== "rest";
   $("endGroup").parentElement.hidden = cvm !== "range";
   $("to").parentElement.hidden = cvm !== "range";
   document.querySelector('[data-s="mode"]').parentElement.hidden = cvm !== "range";
   $("fromLesson").max = units[0] ? sizeOf(units[0]) : 1;
+  steppers();
   $("planhelp").textContent =
     HELP[cvm] + (!c.range && f ? " It starts at " + nm(f.u.id) + ", lesson " + f.k + "." : "");
   renderEdits(c);
@@ -1854,7 +1855,7 @@ function renderScheme() {
   if (Object.keys(CONTENT).length) body += `<tr><td colspan="10" class="mut sm">${esc(srcNote())}</td></tr>`;
   body += `<tr><td colspan="10" class="mut sm">${esc(appxNote())}</td></tr>`;
   $("scheme").innerHTML =
-    `${st.paid ? "" : WM}<section class="card">${st.paid ? "" : `<div class="warn noprint">Free preview: editing is free. Pay KSh ${priceOf(teachingWeeks(c.cal), st.ai)} to print or download without the watermark.</div>`}<div class="row noprint">${fin ? '<span class="chip ok">Finalized: read-only</span><button id="nv">Make a new version</button>' : '<button id="back">Adjust again</button>' + (store.kind === "cloud" ? '<button disabled title="Finalizing is a server step that arrives with payments">Finalize (coming)</button>' : '<button data-fin="1">Finalize this scheme</button>')}<button class="main" id="print">Print or save as PDF</button><button id="dlword" title="A Word file built in your browser. The paid version will be built on the server.">Download Word</button></div>
+    `${st.paid ? "" : WM}<section class="card">${st.paid ? "" : `<div class="warn noprint">Free preview: editing is free. Pay KSh ${priceOf(teachingWeeks(c.cal), st.ai)} to print or download without the watermark.</div>`}<div class="row noprint">${fin ? '<span class="chip ok">Finalized: read-only</span><button id="nv">Make a new version</button>' : '<button id="back">Adjust again</button>' + (store.kind === "cloud" ? '<button disabled title="Finalizing is a server step that arrives with payments">Finalize (coming)</button>' : '<button data-fin="1">Finalize this scheme</button>')}<button id="view" type="button">Table / cards</button><button class="main" id="print">Print or save as PDF</button><button id="dlword" title="A Word file built in your browser. The paid version will be built on the server.">Download Word</button></div>
 <div class="row noprint"><label>School<input type="text" data-h="school" value="${esc(st.school)}"></label><label>Teacher<input type="text" data-h="teacher" value="${esc(st.teacher)}"></label><label>Class<input type="text" data-h="cls" value="${esc(st.cls)}"></label></div>
 <p class="mut noprint">Demo: grey italic cells are placeholders. Use Edit on any lesson to add your own text. The Reflection column stays for you to fill.</p>
 <div class="scroll"><table class="doc"><thead><tr><td colspan="10" class="tt"><b id="hd"></b><div id="hi" class="mut"></div></td></tr>
@@ -2378,4 +2379,23 @@ document.addEventListener("click", (e) => {
   const open = b.contains(e.target) && !m.classList.contains("open");
   m.classList.toggle("open", open);
   b.setAttribute("aria-expanded", open);
+});
+function steppers() {
+  document.querySelectorAll('#adjust input[type="number"]').forEach((i) => {
+    if (i.parentElement.className === "step") return;
+    const w = document.createElement("span");
+    w.className = "step";
+    i.before(w);
+    w.append(i);
+    w.insertAdjacentHTML("beforeend", '<button type="button" data-by="-1">−</button><button type="button" data-by="1">+</button>');
+  });
+}
+document.addEventListener("click", (e) => {
+  const by = e.target.dataset.by;
+  if (by === "1" || by === "-1") {
+    const i = e.target.parentElement.querySelector("input");
+    if (i.disabled) return;
+    by === "1" ? i.stepUp() : i.stepDown();
+    i.dispatchEvent(new Event("change", { bubbles: true }));
+  } else if (e.target.id === "view") $("scheme").classList.toggle("cards");
 });
