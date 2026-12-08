@@ -1145,6 +1145,7 @@ function statusLabel() {
     : (st.paid ? "Generated" : "Draft") + (n ? " · teacher-edited (" + n + ")" : "");
 }
 function renderBar() {
+    if ($("who")) $("who").textContent = user ? user.displayName || user.email || "" : "";
   renderCur();
   $("bar").innerHTML =
     `<span class="chip ok">${esc(statusLabel())}</span><span class="mut">${st.version ? "Saved v" + st.version + (st.savedAt ? " at " + new Date(st.savedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "") + " · " + (store.kind === "cloud" ? "your account" : "this browser") : "Not saved yet"}</span>${problem ? `<span class="warn">${esc(problem)}</span>` : ""}${fb ? (user ? `<span class="mut">${esc(user.email || user.displayName || "Signed in")}</span><button class="sm" id="signout">Sign out</button>` : `<button class="sm" id="signin">Sign in to save to your account</button>`) : ""}<button class="sm" id="newdraft">Reset this scheme</button>`;
@@ -1668,7 +1669,7 @@ function renderAdjust() {
             : cv < al
               ? "Partly in this scheme (" + cv + " of " + al + ")"
               : sized;
-      return `<div class="li${off ? " off" : ""}"><input type="checkbox" data-k="${u.id}" ${off ? "" : "checked"}><span class="nm">${esc(u.id + " " + u.n)}<br><span class="mut">${esc(u.s)} · Suggested ${u.l} · Allocated ${off ? 0 : al} · <b>${status}</b>${lk ? " · locked" : ""}</span></span>${off || lk ? `<button data-rs="${u.id}">Restore</button>` : ""}<button class="sm" data-am="${u.id}" ${off ? "disabled" : ""}>Methods${Array.isArray(st.assessSub[u.id]) ? " ✓" : ""}</button><input type="text" class="pg" maxlength="40" data-pg="${u.id}" placeholder="pg." title="Textbook pages for this sub-strand (optional)" value="${esc(st.pages[u.id] || "")}" ${off ? "disabled" : ""}><input type="number" min="0" max="30" data-n="${u.id}" title="Number of lessons: type a number to fix it, or 0 to leave this sub-strand out" ${off ? "disabled" : ""} value="${off ? "" : lk ? st.lock[u.id] : al}"></div>`;
+      return `<div class="li${off ? " off" : ""}"><input type="checkbox" data-k="${u.id}" ${off ? "" : "checked"}><span class="nm">${esc(u.id + " " + u.n)}<br><span class="mut">${esc(u.s)} · Suggested ${u.l} · Allocated ${off ? 0 : al} · <b>${status}</b>${lk ? " · locked" : ""}</span></span>${off || lk ? `<button data-rs="${u.id}">Restore</button>` : ""}<button class="sm" data-am="${u.id}" ${off ? "disabled" : ""}>Methods${Array.isArray(st.assessSub[u.id]) ? " ✓" : ""}</button><label class="num">Pages<input type="text" class="pg" maxlength="40" data-pg="${u.id}" placeholder="pg." title="Textbook pages for this sub-strand (optional)" value="${esc(st.pages[u.id] || "")}" ${off ? "disabled" : ""}></label><label class="num">Lessons<input type="number" min="0" max="30" data-n="${u.id}" title="Number of lessons: type a number to fix it, or 0 to leave this sub-strand out" ${off ? "disabled" : ""} value="${off ? "" : lk ? st.lock[u.id] : al}"></label></div>`;
     })
     .join("");
   const cvm = st.cover;
@@ -2366,3 +2367,10 @@ function busy(on) {
   if (lf) lf.remove();
   initCloud();
 })();
+document.addEventListener("click", (e) => {
+  const b = $("menubtn"), m = document.querySelector(".hdr-links");
+  if (!b || (!b.contains(e.target) && e.target.closest(".hdr-links"))) return;
+  const open = b.contains(e.target) && !m.classList.contains("open");
+  m.classList.toggle("open", open);
+  b.setAttribute("aria-expanded", open);
+});
