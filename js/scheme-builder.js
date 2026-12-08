@@ -437,9 +437,8 @@ const Store = {
       localStorage.setItem("ekp:t", "1");
       localStorage.removeItem("ekp:t");
       return true;
-    } catch (e) {
-       busy(false);
-    return;
+    } catch (e) {   
+    return false;
     }
   })(),
   mem: {},
@@ -709,7 +708,7 @@ async function continueFromPrevious() {
 const CARRY = [
   "school", "teacher", "pat", "styles", "ai", "assessAll", "resAll", "openWeek", "closeWeeks", "breakFirstDay",
 ];
-
+      
 async function startNew(prev, sameBundle) {
   resetPlan();
     st.resText = "";
@@ -865,7 +864,7 @@ async function refreshMine() {
     ? list
         .map(
           (x) =>
-            `<div class="li"><span class="nm">${esc(x.title || x.id)}<br><span class="mut sm">${esc(bundleLabel(x.bundleId))} Â· v${x.version || 0}${x.updatedAt ? " Â· " + esc(new Date(x.updatedAt).toLocaleDateString("en-GB")) : ""}${x.id === st.id ? " Â· open now" : ""}</span></span>${x.id === st.id ? "" : `<button class="sm" data-open="${esc(x.id)}">Open</button>`}</div>`,
+            `<div class="li"><span class="nm">${esc(x.title || x.id)}<br><span class="mut sm">${esc(bundleLabel(x.bundleId))} · v${x.version || 0}${x.updatedAt ? " · " + esc(new Date(x.updatedAt).toLocaleDateString("en-GB")) : ""}${x.id === st.id ? " · open now" : ""}</span></span>${x.id === st.id ? "" : `<button class="sm" data-open="${esc(x.id)}">Open</button>`}</div>`,
         )
         .join("")
     : "No saved schemes yet. A scheme is saved as soon as you change something.";
@@ -1143,12 +1142,12 @@ function statusLabel() {
   const n = Object.keys(EDITS).length;
   return st.status === "finalized"
     ? "Finalized"
-    : (st.paid ? "Generated" : "Draft") + (n ? " Â· teacher-edited (" + n + ")" : "");
+    : (st.paid ? "Generated" : "Draft") + (n ? " · teacher-edited (" + n + ")" : "");
 }
 function renderBar() {
   renderCur();
   $("bar").innerHTML =
-    `<span class="chip ok">${esc(statusLabel())}</span><span class="mut">${st.version ? "Saved v" + st.version + (st.savedAt ? " at " + new Date(st.savedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "") + " Â· " + (store.kind === "cloud" ? "your account" : "this browser") : "Not saved yet"}</span>${problem ? `<span class="warn">${esc(problem)}</span>` : ""}${fb ? (user ? `<span class="mut">${esc(user.email || user.displayName || "Signed in")}</span><button class="sm" id="signout">Sign out</button>` : `<button class="sm" id="signin">Sign in to save to your account</button>`) : ""}<button class="sm" id="newdraft">Reset this scheme</button>`;
+    `<span class="chip ok">${esc(statusLabel())}</span><span class="mut">${st.version ? "Saved v" + st.version + (st.savedAt ? " at " + new Date(st.savedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "") + " · " + (store.kind === "cloud" ? "your account" : "this browser") : "Not saved yet"}</span>${problem ? `<span class="warn">${esc(problem)}</span>` : ""}${fb ? (user ? `<span class="mut">${esc(user.email || user.displayName || "Signed in")}</span><button class="sm" id="signout">Sign out</button>` : `<button class="sm" id="signin">Sign in to save to your account</button>`) : ""}<button class="sm" id="newdraft">Reset this scheme</button>`;
 }
 const WT = { more: 1.3, less: 0.8 };
 // Prices in KSh per scheme (one subject, one term), set by the class level of the curriculum, not by term length.
@@ -1587,8 +1586,8 @@ function renderAdjust() {
     placed +
     " of " +
     slots +
-    " available Â· " +
-        (st.paid ? (owed > 0 ? "KSh " + owed + " more to pay" : "Paid") : "Free preview Â· KSh " + price + " to download");
+    " available · " +
+        (st.paid ? (owed > 0 ? "KSh " + owed + " more to pay" : "Paid") : "Free preview · KSh " + price + " to download");
   const tile = (t, v) => `<div><div class="mut">${t}</div><div class="big">${v}</div></div>`;
   const tiles = c.range
     ? tile("Teaching weeks", tw) +
@@ -1632,11 +1631,11 @@ function renderAdjust() {
     `<div class="scroll"><table>${head}${rows}</table></div><p class="mut">${tw} teaching weeks. Preview and edit your scheme free. Pay KSh ${price} when you download it, without the watermark.</p><button class="main" id="create" ${cal.bad || !st.start || !st.end ? "disabled" : ""}>${label}</button>`;
   const hols = holidaysNow();
   $("hol").innerHTML = hols.length
-    ? `<h3>Public holidays in this term</h3><p class="mut">Observed by default (no lessons). Tick â€œLessons heldâ€ on any day your school teaches.</p>` +
+    ? `<h3>Public holidays in this term</h3><p class="mut">Observed by default (no lessons). Tick “Lessons held” on any day your school teaches.</p>` +
       hols
         .map(
           (h) =>
-            `<div class="li"><span class="nm">${esc(fmt(h.date))} Â· ${esc(h.name)}${h.note ? ` <span class="mut sm">(${esc(h.note)})</span>` : ""}</span><label class="chk"><input type="checkbox" data-hw="${esc(h.date)}" ${st.holidayWork[h.date] ? "checked" : ""}> Lessons held</label></div>`,
+            `<div class="li"><span class="nm">${esc(fmt(h.date))} · ${esc(h.name)}${h.note ? ` <span class="mut sm">(${esc(h.note)})</span>` : ""}</span><label class="chk"><input type="checkbox" data-hw="${esc(h.date)}" ${st.holidayWork[h.date] ? "checked" : ""}> Lessons held</label></div>`,
         )
         .join("")
     : "";
@@ -1645,7 +1644,7 @@ function renderAdjust() {
   $("blk").innerHTML = st.blocked
     .map(
       (b, i) =>
-        `<div class="li"><span class="nm">${esc(fmt(b.from))} to ${esc(fmt(b.to))} Â· ${esc(b.reason || "No lessons")}${b.official ? " (official calendar)" : ""}</span><button data-rm="${i}">Remove</button></div>`,
+        `<div class="li"><span class="nm">${esc(fmt(b.from))} to ${esc(fmt(b.to))} · ${esc(b.reason || "No lessons")}${b.official ? " (official calendar)" : ""}</span><button data-rm="${i}">Remove</button></div>`,
     )
     .join("");
   $("list").innerHTML = c.inR
@@ -1668,7 +1667,7 @@ function renderAdjust() {
             : cv < al
               ? "Partly in this scheme (" + cv + " of " + al + ")"
               : sized;
-      return `<div class="li${off ? " off" : ""}"><input type="checkbox" data-k="${u.id}" ${off ? "" : "checked"}><span class="nm">${esc(u.id + " " + u.n)}<br><span class="mut">${esc(u.s)} Â· Suggested ${u.l} Â· Allocated ${off ? 0 : al} Â· <b>${status}</b>${lk ? " Â· locked" : ""}</span></span>${off || lk ? `<button data-rs="${u.id}">Restore</button>` : ""}<button class="sm" data-am="${u.id}" ${off ? "disabled" : ""}>Methods${Array.isArray(st.assessSub[u.id]) ? " âœ“" : ""}</button><input type="text" class="pg" maxlength="40" data-pg="${u.id}" placeholder="pg." title="Textbook pages for this sub-strand (optional)" value="${esc(st.pages[u.id] || "")}" ${off ? "disabled" : ""}><input type="number" min="0" max="30" data-n="${u.id}" title="Number of lessons: type a number to fix it, or 0 to leave this sub-strand out" ${off ? "disabled" : ""} value="${off ? "" : lk ? st.lock[u.id] : al}"></div>`;
+      return `<div class="li${off ? " off" : ""}"><input type="checkbox" data-k="${u.id}" ${off ? "" : "checked"}><span class="nm">${esc(u.id + " " + u.n)}<br><span class="mut">${esc(u.s)} · Suggested ${u.l} · Allocated ${off ? 0 : al} · <b>${status}</b>${lk ? " · locked" : ""}</span></span>${off || lk ? `<button data-rs="${u.id}">Restore</button>` : ""}<button class="sm" data-am="${u.id}" ${off ? "disabled" : ""}>Methods${Array.isArray(st.assessSub[u.id]) ? " ✓" : ""}</button><input type="text" class="pg" maxlength="40" data-pg="${u.id}" placeholder="pg." title="Textbook pages for this sub-strand (optional)" value="${esc(st.pages[u.id] || "")}" ${off ? "disabled" : ""}><input type="number" min="0" max="30" data-n="${u.id}" title="Number of lessons: type a number to fix it, or 0 to leave this sub-strand out" ${off ? "disabled" : ""} value="${off ? "" : lk ? st.lock[u.id] : al}"></div>`;
     })
     .join("");
   const cvm = st.cover;
@@ -1764,7 +1763,7 @@ function openEdit(key) {
     g = covers(l);
   $("modal").hidden = false;
   $("modal").innerHTML =
-    `<div class="card wide"><h2>Edit ${esc(l.subStrandId)} Â· lesson ${l.k}${l.of ? " of " + l.of : ""}</h2><p class="mut">This lesson covers: ${esc([g.o, g.e].filter(Boolean).join(" Â· ") || "revision and assessment")}</p>${stale ? '<div class="warn">The generated lesson changed since you last edited it. Your text is kept; check it still fits.</div>' : ""}` +
+    `<div class="card wide"><h2>Edit ${esc(l.subStrandId)} · lesson ${l.k}${l.of ? " of " + l.of : ""}</h2><p class="mut">This lesson covers: ${esc([g.o, g.e].filter(Boolean).join(" · ") || "revision and assessment")}</p>${stale ? '<div class="warn">The generated lesson changed since you last edited it. Your text is kept; check it still fits.</div>' : ""}` +
     FIELDS.map(
       ([k, t]) =>
         `<label>${t}<textarea data-f="${k}" maxlength="4000" placeholder="${esc(k === "resources" ? genRes(l) : k === "assessment" ? genAs(l) : "")}">${esc(f[k] || "")}</textarea></label>`,
@@ -1840,7 +1839,7 @@ function renderScheme() {
             ? esc(f.learningExperiences)
             : lt && lt.exp
               ? esc(lt.exp)
-              : `<span class="ph">${st.ai ? "AI draft: " + esc(st.styles.join(" + ").toLowerCase()) + " Â· " : ""}${esc(g.e || PH.le)}</span>`) +
+              : `<span class="ph">${st.ai ? "AI draft: " + esc(st.styles.join(" + ").toLowerCase()) + " · " : ""}${esc(g.e || PH.le)}</span>`) +
           (f.activities ? `<div><b>Activities:</b> ${esc(f.activities)}</div>` : "");
         const sloCell = lt && lt.slo ? `<td class="ed">${esc(lt.slo)}</td>` : T("", g.o || PH.slo),
           kiqCell = lt && lt.kiq ? `<td class="ed">${esc(lt.kiq)}</td>` : T("", PH.kiq);
@@ -1871,7 +1870,7 @@ function hd() {
     f = real[0],
     l = real[real.length - 1];
   $("hd").textContent =
-    `${LBL().title} Â· ${String(st.subject).toUpperCase()} Â· ${st.cls.toUpperCase()} Â· ${st.term.toUpperCase()} ${st.year}`;
+    `${LBL().title} · ${String(st.subject).toUpperCase()} · ${st.cls.toUpperCase()} · ${st.term.toUpperCase()} ${st.year}`;
   $("hi").textContent =
     `Teacher: ${st.teacher || "........................"}   School: ${st.school || "........................"}   Class: ${st.cls}` +
     (f ? `   Covers: ${f.u.id} (lesson ${f.k}) to ${l.u.id} (lesson ${l.k} of ${l.of})` : "");
@@ -1916,13 +1915,13 @@ const fbCard = () =>
     ? `<p class="mut">Sign in to send us feedback.</p><div class="row"><button data-fbsignin="1">Sign in</button></div>`
     : fbSent[st.id]
       ? `<p class="mut">Thank you. Your feedback was sent.</p>`
-      : `<div class="row"><button data-fbr="up" aria-pressed="${fbPick === "up"}">ðŸ‘ Useful</button><button data-fbr="down" aria-pressed="${fbPick === "down"}">ðŸ‘Ž Needs work</button></div><label>What should we fix? (optional)<textarea id="fbtxt" maxlength="500" placeholder="For example: a wrong outcome, a missing activity, or a layout problem"></textarea></label><div id="fbmsg" class="mut"></div><div class="row"><button class="main" data-fbsend="1">Send feedback</button></div>`) +
+      : `<div class="row"><button data-fbr="up" aria-pressed="${fbPick === "up"}">👍 Useful</button><button data-fbr="down" aria-pressed="${fbPick === "down"}">👎 Needs work</button></div><label>What should we fix? (optional)<textarea id="fbtxt" maxlength="500" placeholder="For example: a wrong outcome, a missing activity, or a layout problem"></textarea></label><div id="fbmsg" class="mut"></div><div class="row"><button class="main" data-fbsend="1">Send feedback</button></div>`) +
   `<p class="mut sm">Only the Edullumia team sees this. We use it to improve the schemes.</p></div>`;
 function sendRating() {
   const txt = ($("fbtxt") && $("fbtxt").value.trim()) || "",
     msg = $("fbmsg");
   if (!fbPick && !txt) {
-    msg.textContent = "Choose ðŸ‘ or ðŸ‘Ž, or write what we should fix.";
+    msg.textContent = "Choose 👍 or 👎, or write what we should fix.";
     return;
   }
   msg.textContent = "Sending...";
@@ -1941,7 +1940,7 @@ function openReport(key) {
   if (!l) return;
   $("modal").hidden = false;
   $("modal").innerHTML =
-    `<div class="card wide"><h2>Report a problem: ${esc(l.subStrandId)} Â· lesson ${l.k}</h2>` +
+    `<div class="card wide"><h2>Report a problem: ${esc(l.subStrandId)} · lesson ${l.k}</h2>` +
     (user
       ? `<label>What is wrong or missing?<textarea id="rptxt" maxlength="500" placeholder="For example: this outcome is not in the KICD design, or this activity is cut off"></textarea></label><div id="rpmsg" class="mut"></div><div class="row"><button class="main" data-rpsend="${esc(key)}">Send report</button><button id="ecancel">Cancel</button></div><p class="mut sm">Only the Edullumia team sees this.</p>`
       : `<p class="mut">Sign in to send a report.</p><div class="row"><button class="main" data-fbsignin="1">Sign in</button><button id="ecancel">Cancel</button></div>`) +
@@ -1975,7 +1974,7 @@ function pay() {
   $("modal").hidden = false;
   $("modal").innerHTML =
     `<div class="card"><h2>Download your scheme</h2><table><tr><td>${esc(BMETA.grade)} ${esc(BMETA.subject)} scheme, Word and PDF, no watermark</td><td>KSh ${p.base}</td></tr>${st.ai ? `<tr><td>AI-written lesson content</td><td>KSh ${p.ai}</td></tr>` : ""}${st.paid ? `<tr><td>Already paid</td><td>- KSh ${st.paidAmount || 0}</td></tr>` : ""}<tr><td><b>To pay now</b></td><td><b>KSh ${due}</b></td></tr></table>
-<p class="mut">Demo only: no real payment happens.</p><div class="row"><button class="main" id="paym">Pay with M-Pesa</button><button id="payc">Cancel</button></div></div>`;
+<p class="mut">Payments are not live yet, so this download is free for now.</p><div class="row"><button class="main" id="paym">Download free</button><button id="payc">Cancel</button></div></div>`;
 }
 function unlock(due) {
   st.paid = true;
