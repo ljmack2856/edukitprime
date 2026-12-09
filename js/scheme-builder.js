@@ -252,6 +252,7 @@ const KICD_RES_D = [
   "other web resources",
 ];
 const COMMON_ASSESS = ["Observation", "Oral questions", "Written exercise", "Quiz", "Checklist", "Portfolio"];
+const COMMON_RES = ["pictures and photographs", "charts", "newspapers", "magazines", "flash cards", "audio recordings", "video clips", "audio-visual resources", "electronic and digital devices", "online resources", "real objects"];
 const sk = (s) => String(s || "").toLowerCase().replace(/[^a-z]/g, "");
 const resLabel = (k) => {
   const g = k.slice(0, 1),
@@ -427,7 +428,7 @@ let EDITS = {},
 const SETTINGS = [
   "year", "term", "start", "end", "src", "loaded", "blocked", "pat", "from", "mode", "prio", "lock", "skip", "zero",
   "ai", "styles", "school", "teacher", "cls", "paid", "paidAmount", "plan", "fromLesson", "to", "status",
-  "openWeek", "closeWeeks", "assessAll", "assessSub", "resAll", "book", "pages", "breakFirstDay", "holidayWork",
+  "openWeek", "closeWeeks", "assessAll", "assessSub", "resAll", "resCom", "book", "pages", "breakFirstDay", "holidayWork",
   "bundleId", "subject", "resText", "continuesFrom", "cover", "termFrom", "termLesson",
 ];
 // One storage layer. Today: this browser. Later: the same calls against Firestore (users/{uid}/schemes/...).
@@ -706,7 +707,7 @@ async function continueFromPrevious() {
     });
 }
 const CARRY = [
-  "school", "teacher", "pat", "styles", "ai", "assessAll", "resAll", "openWeek", "closeWeeks", "breakFirstDay",
+  "school", "teacher", "pat", "styles", "ai", "assessAll", "resAll", "resCom", "openWeek", "closeWeeks", "breakFirstDay",
 ];
       
 async function startNew(prev, sameBundle) {
@@ -1289,6 +1290,7 @@ const st = {
   assessAll: ["Observation", "Oral questions", "Written exercise"],
   assessSub: {},
   resAll: ["n:course books", "n:charts and realia"],
+  resCom: [],
   book: "",
   pages: {},
   breakFirstDay: true,
@@ -1390,6 +1392,7 @@ function resText(id) {
   if (pg) parts.push((book ? book + ", " : "") + "pg. " + pg);
   else if (book) parts.push(book);
   if (hasKicd()) (st.resAll || []).forEach((k) => parts.push(resLabel(k)));
+  if (!hasKicd()) (st.resCom || []).forEach((x) => parts.push(x));
   if (clean(st.resText)) parts.push(clean(st.resText));
   return parts.join("; ");
 }
@@ -1424,6 +1427,8 @@ function sync() {
 }
 function renderOpts() {
   $("kicdRes").hidden = !hasKicd();
+    $("comRes").hidden = hasKicd();
+  $("resC").innerHTML = COMMON_RES.map((x) => `<label class="chk"><input type="checkbox" data-rc="${esc(x)}" ${(st.resCom || []).includes(x) ? "checked" : ""}> ${esc(x)}</label>`).join("");
   $("resSum").hidden = !hasKicd();
   const picked = (st.resAll || []).map(resLabel);
   $("resSum").textContent = picked.length
@@ -2113,6 +2118,7 @@ document.addEventListener("change", (e) => {
     } else st.lock[d.n] = v;
   } else if (d.aa) tog(st.assessAll, d.aa, t.checked, COMMON_ASSESS);
   else if (d.ra) tog(st.resAll, d.ra, t.checked, RES_ORDER);
+    else if (d.rc) tog((st.resCom = st.resCom || []), d.rc, t.checked, COMMON_RES);
     else if (d.bd) {
     const b = st.blocked[+d.i];
     if (t.value) {
