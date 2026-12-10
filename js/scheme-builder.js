@@ -549,7 +549,7 @@ const PATHS = {
 const keysFor = () =>
   store.kind === "cloud"
     ? SETTINGS.filter((k) => k !== "paid" && k !== "status" && k !== "paidAmount")
-    : SETTINGS; // payment state never goes to the account in this demo
+    : SETTINGS.filter((k) => k !== "paid" && k !== "paidAmount"); // paid state comes from the payment server, never from saved settings
 const snap = () => JSON.stringify(keysFor().map((k) => st[k]));
 function saveFailed(e) {
   problem =
@@ -609,6 +609,7 @@ async function boot() {
     EDITS = {};
     saveFailed(e);
   }
+  await refreshPaid();
   lastJson = snap();
   return !!s;
 }
@@ -1152,9 +1153,7 @@ function renderBar() {
     `<span class="chip ok">${esc(statusLabel())}</span><span class="mut">${st.version ? "Saved v" + st.version + (st.savedAt ? " at " + new Date(st.savedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "") + " · " + (store.kind === "cloud" ? "your account" : "this browser") : "Not saved yet"}</span>${problem ? `<span class="warn">${esc(problem)}</span>` : ""}${fb ? (user ? `<span class="mut">${esc(user.email || user.displayName || "Signed in")}</span><button class="sm" id="signout">Sign out</button>` : `<button class="sm" id="signin">Sign in to save to your account</button>`) : ""}<button class="sm" id="newdraft">Reset this scheme</button>`;
 }
 const WT = { more: 1.3, less: 0.8 };
-// Prices in KSh per scheme (one subject, one term), set by the class level of the curriculum, not by term length.
-// Demo only: when payments are real, the server must work out the price itself. A price in browser code can be changed.
-const PRICE = { lower: { base: 40, ai: 0 }, upper: { base: 50, ai: 0 } },
+const PRICE = { lower: { base: 30, ai: 0 }, upper: { base: 30, ai: 0 } },
   LOWER_MAX_GRADE = 3,
   BAND_LABEL = { lower: "Pre-primary to Grade 3", upper: "Grade 4 and above" };
 const band = () => (gradeNo(BMETA.grade) <= LOWER_MAX_GRADE ? "lower" : "upper"),
@@ -1373,10 +1372,10 @@ const LBL_SW = {
   sp: {
     open: "KUFUNGUA SHULE / MAANDALIZI",
     half: "LIKIZO FUPI YA MUHULA",
-    close: "TATHMINI YA MWISHO WA MUHULA / KUFUNGA SHULE",
+    close: "MTIHANI / KUFUNGA SHULE",
   },
 };
-const LBL = () => (BMETA.subject === "Kiswahili" ? LBL_SW : LBL_EN);
+const LBL = () => (/kiswahili/i.test(BMETA.subject) ? LBL_SW : LBL_EN);
 function specialLabel(ds) {
   const rs = [...new Set(ds.filter((d) => d.reason).map((d) => d.reason))];
   if (rs.length !== 1) return "";
@@ -1384,15 +1383,24 @@ function specialLabel(ds) {
   return m ? m[1] : "";
 }
 // Text for the two columns that used to be placeholders. A lesson edit beats these; a sub-strand setting beats the scheme-wide choice.
-const asText = (id) => ((Array.isArray(st.assessSub[id]) ? st.assessSub[id] : st.assessAll) || []).join("; ");
+const SW = {
+  "pictures and photographs": "picha", charts: "chati", newspapers: "magazeti", magazines: "majarida",
+  "flash cards": "kadi za maneno", "audio recordings": "rekodi za sauti", "video clips": "video fupi",
+  "audio-visual resources": "nyenzo za kusikiliza na kutazama", "electronic and digital devices": "vifaa vya kidijitali",
+  "online resources": "nyenzo za mtandaoni", "real objects": "vifaa halisi",
+  Observation: "Kutazama", "Oral questions": "Maswali ya mdomo", "Written exercise": "Kufanya zoezi",
+  Quiz: "Chemsha bongo", Checklist: "Orodha hakiki", Portfolio: "Mkoba wa kazi", "pg.": "Uk.",
+};
+const sw = (x) => (/kiswahili/i.test(BMETA.subject) && SW[x]) || x;
+const asText = (id) => ((Array.isArray(st.assessSub[id]) ? st.assessSub[id] : st.assessAll) || []).map(sw).join("; ");
 function resText(id) {
   const parts = [],
     book = clean(st.book),
     pg = clean(id && st.pages[id]).replace(/^pgs?\.?\s*/i, "");
-  if (pg) parts.push((book ? book + ", " : "") + "pg. " + pg);
+  if (pg) parts.push((book ? book + ", " : "") + sw("pg.") + " " + pg);
   else if (book) parts.push(book);
   if (hasKicd()) (st.resAll || []).forEach((k) => parts.push(resLabel(k)));
-  if (!hasKicd()) (st.resCom || []).forEach((x) => parts.push(x));
+  if (!hasKicd()) (st.resCom || []).forEach((x) => parts.push(sw(x)));
   if (clean(st.resText)) parts.push(clean(st.resText));
   return parts.join("; ");
 }
@@ -1977,21 +1985,116 @@ function sendReport(key) {
       msg.textContent = "Could not send: " + ((e && (e.code || e.message)) || "unknown error");
     });
 }
-function pay() {
+// ---- Real payment: M-Pesa through the edullumia-pay Worker (PayHero) ----
+// The Worker works out the price itself and records who has paid; this page only shows the price and asks for the PIN prompt.
+const PAY_API = "https://edullumia-pay.mosotipeter3.workers.dev";
+let payTimer = 0;
+async function payCall(path, body) {
+  const tok = await user.getIdToken();
+  const r = await fetch(PAY_API + path, {
+    method: body ? "POST" : "GET",
+    headers: { Authorization: "Bearer " + tok, ...(body ? { "Content-Type": "application/json" } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "The payment service did not answer. Try again.");
+  return j;
+}
+// Paid status always comes from the server (the entitlement the Worker saved), never from this browser.
+async function refreshPaid() {
+  st.paid = false;
+  st.paidAmount = 0;
+  if (!user || store.kind !== "cloud" || !st.id) return;
+  try {
+    const e = await payCall("/entitlement?schemeId=" + encodeURIComponent(st.id));
+    if (e.paid) {
+      st.paid = true;
+            st.paidAmount = 100000;
+    }
+  } catch (e) {}
+}
+function finishPay() {
+  clearTimeout(payTimer);
+  unlock(owedNow());
+  const a = afterPay;
+  afterPay = null;
+  if (a === "dlword") dlDocx();
+  else if (a === "print") setTimeout(() => window.print(), 300);
+}
+async function pay() {
+  if (user && store.kind === "cloud") {
+    await refreshPaid();
+    if (st.paid) return finishPay();
+  }
   const c = compute(),
-    tw = teachingWeeks(c.cal),
-    b = band(tw),
-    p = PRICE[b],
-    price = priceOf(tw, st.ai),
-    due = st.paid ? Math.max(0, price - (st.paidAmount || 0)) : price;
+    price = priceOf(teachingWeeks(c.cal), st.ai),
+    p = PRICE[band()],
+    can = !!user && store.kind === "cloud";
+  let phone = "";
+  try {
+    phone = localStorage.getItem("ed-phone") || "";
+  } catch (e) {}
   $("modal").hidden = false;
   $("modal").innerHTML =
-    `<div class="card"><h2>Download your scheme</h2><table><tr><td>${esc(BMETA.grade)} ${esc(BMETA.subject)} scheme, Word and PDF, no watermark</td><td>KSh ${p.base}</td></tr>${st.ai ? `<tr><td>AI-written lesson content</td><td>KSh ${p.ai}</td></tr>` : ""}${st.paid ? `<tr><td>Already paid</td><td>- KSh ${st.paidAmount || 0}</td></tr>` : ""}<tr><td><b>To pay now</b></td><td><b>KSh ${due}</b></td></tr></table>
-<p class="mut">Payments are not live yet, so this download is free for now.</p><div class="row"><button class="main" id="paym">Download free</button><button id="payc">Cancel</button></div></div>`;
+    `<div class="card"><h2>Download your scheme</h2><table><tr><td>${esc(BMETA.grade)} ${esc(BMETA.subject)} scheme, Word and PDF, no watermark</td><td>KSh ${p.base}</td></tr><tr><td><b>To pay now</b></td><td><b>KSh ${price}</b></td></tr></table>` +
+    (can
+      ? `<label>M-Pesa number (Safaricom)<input type="tel" id="payphone" inputmode="numeric" autocomplete="tel" placeholder="0712345678" value="${esc(phone)}"></label><div id="paymsg" class="mut" role="status" aria-live="polite">You will get an M-Pesa prompt on this number. Enter your PIN to pay.</div><div class="row"><button class="main" id="paym">Pay KSh ${price} with M-Pesa</button><button id="payc">Cancel</button></div>`
+      : `<p class="mut">Please sign in to pay. Your payment is kept on your account, so you can download this scheme again on any device.</p><div class="row"><button class="main" data-fbsignin="1">Sign in</button><button id="payc">Cancel</button></div>`) +
+    `</div>`;
+}
+async function startPay() {
+  const msg = $("paymsg"),
+    btn = $("paym"),
+    phone = ($("payphone") && $("payphone").value.trim()) || "";
+  if (!phone) {
+    msg.textContent = "Enter your Safaricom number, for example 0712345678.";
+    return;
+  }
+  btn.disabled = true;
+  msg.textContent = "Sending the M-Pesa prompt...";
+  try {
+    try {
+      localStorage.setItem("ed-phone", phone);
+    } catch (e) {}
+    const r = await payCall("/pay", { phone, bundleId: st.bundleId, schemeId: st.id });
+    if (r.status === "paid") return finishPay();
+    msg.textContent =
+      "Check your phone and enter your M-Pesa PIN" + (r.amount ? " to pay KSh " + r.amount : "") + ". Waiting for confirmation...";
+    pollPay(r.ref, Date.now());
+  } catch (e) {
+    msg.textContent = e.message;
+    btn.disabled = false;
+  }
+}
+function pollPay(ref, t0) {
+  clearTimeout(payTimer);
+  payTimer = setTimeout(async () => {
+    const msg = $("paymsg");
+    if (!msg || $("modal").hidden) return;
+    try {
+      const r = await payCall("/status?ref=" + encodeURIComponent(ref));
+      if (r.status === "paid") return finishPay();
+      if (r.status === "failed") {
+        msg.textContent = "The payment did not go through (cancelled, wrong PIN or not enough balance). You can try again.";
+        $("paym").disabled = false;
+        return;
+      }
+      if (r.status === "expired" || Date.now() - t0 > 300000) {
+        msg.innerHTML =
+          'We have not received confirmation yet. If you already paid, press "Check again". <button class="sm" id="paychk" data-ref="' +
+          esc(ref) +
+          '">Check again</button>';
+        $("paym").disabled = false;
+        return;
+      }
+    } catch (e) {}
+    pollPay(ref, t0);
+  }, 3000);
 }
 function unlock(due) {
   st.paid = true;
   st.paidAmount = (st.paidAmount || 0) + (due || 0);
+    lastJson = "";
   save();
   $("modal").hidden = true;
   $("adjust").hidden = true;
@@ -2175,14 +2278,14 @@ document.addEventListener("click", (e) => {
    } else if (id === "create") {
     openScheme();
   } else if (id === "payc") {
+    clearTimeout(payTimer);
     afterPay = null;
     $("modal").hidden = true;
   } else if (id === "paym") {
-    unlock(owedNow());
-    const a = afterPay;
-    afterPay = null;
-    if (a === "dlword") dlDocx();
-    else if (a === "print") setTimeout(() => window.print(), 300);
+    startPay();
+  } else if (id === "paychk") {
+    $("paymsg").textContent = "Checking...";
+    pollPay(t.dataset.ref, Date.now());
   }
   else if (id === "back") {
     $("scheme").hidden = true;
@@ -2247,7 +2350,10 @@ document.addEventListener("click", (e) => {
     store.delEdit(st.id, did).catch(saveFailed);
     $("modal").hidden = true;
     rerender();
-  } else if (id === "ecancel") $("modal").hidden = true;
+  } else if (id === "ecancel") {
+    clearTimeout(payTimer);
+    $("modal").hidden = true;
+  }
   else if (t.dataset.mv) {
     const [ek, tk] = t.dataset.mv.split("|"),
       ls = lessonList(compute()),
@@ -2284,7 +2390,12 @@ document.addEventListener("click", (e) => {
       .querySelectorAll("[data-fbr]")
       .forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.fbr === fbPick)));
   } else if (t.dataset.fbsend) sendRating();
-  else if (t.dataset.fbsignin) signIn();
+  else if (t.dataset.fbsignin) {
+    clearTimeout(payTimer);
+    $("modal").hidden = true;
+    afterPay = null;
+    signIn();
+  }
   else if (t.dataset.rp) openReport(t.dataset.rp);
   else if (t.dataset.rpsend) sendReport(t.dataset.rpsend);
   else if (t.dataset.open) switchTo({ id: t.dataset.open });
