@@ -959,6 +959,7 @@ async function initCloud() {
       await useStore(LocalStore);
     }
     busy(false);
+        if (!u && QS.get("subject")) askSignIn();
   });
 }
 async function signIn() {
@@ -2516,3 +2517,20 @@ document.addEventListener("click", (e) => {
     i.dispatchEvent(new Event("change", { bubbles: true }));
   } else if (e.target.id === "view") $("scheme").classList.toggle("cards");
 });
+// ---- Ask signed-out visitors to sign in, once per visit ----
+let asked = false;
+function askSignIn() {
+  if (user || !fb || asked) return;
+  asked = true;
+  const next = encodeURIComponent("scheme-builder.html" + location.search);
+  $("modal").hidden = false;
+  $("modal").innerHTML = `<div class="card"><h2>Sign in to see all classes</h2><p class="mut">Signing in is free. Without it you can only try Grade 6 English, without the lesson text.</p><div class="row"><button class="main" data-fbsignin="1">Continue with Google</button><button id="ecancel">Just try Grade 6 English</button></div><p class="mut">Or use email: <a href="signin.html?next=${next}">sign in</a> or <a href="signup.html?next=${next}">create an account</a>.</p></div>`;
+}
+["focusin", "click"].forEach((type) =>
+  document.addEventListener(type, (e) => {
+    const pick = e.target.closest("#chooser select");
+    if (user || asked || (!pick && !(type === "click" && e.target.id === "snext"))) return;
+    if (pick) pick.blur();
+    askSignIn();
+  }),
+);
