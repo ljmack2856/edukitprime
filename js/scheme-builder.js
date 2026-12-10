@@ -1400,7 +1400,7 @@ function resText(id) {
   if (pg) parts.push((book ? book + ", " : "") + sw("pg.") + " " + pg);
   else if (book) parts.push(book);
   if (hasKicd()) (st.resAll || []).forEach((k) => parts.push(resLabel(k)));
-  if (!hasKicd()) (st.resCom || []).forEach((x) => parts.push(sw(x)));
+    if (!hasKicd()) (st.resCom || []).forEach((x) => parts.push(sw(x)));
   if (clean(st.resText)) parts.push(clean(st.resText));
   return parts.join("; ");
 }
