@@ -800,6 +800,7 @@ async function switchTo(ch) {
       await ensureBundle(st.bundleId);
     } catch (e) {
       Object.assign(st, old);
+            renderChooser();
       problem = "Could not open that: " + ((e && (e.code || e.message)) || "unknown error");
       return;
     }
@@ -1869,7 +1870,7 @@ function renderScheme() {
   if (Object.keys(CONTENT).length) body += `<tr><td colspan="10" class="mut sm">${esc(srcNote())}</td></tr>`;
   body += `<tr><td colspan="10" class="mut sm">${esc(appxNote())}</td></tr>`;
   $("scheme").innerHTML =
-    `${st.paid ? "" : WM}<section class="card">${st.paid ? "" : `<div class="warn noprint">Free preview: editing is free. Pay KSh ${priceOf(teachingWeeks(c.cal), st.ai)} to print or download without the watermark.</div>`}<div class="row noprint">${fin ? '<span class="chip ok">Finalized: read-only</span><button id="nv">Make a new version</button>' : '<button id="back">Adjust again</button>' + (store.kind === "cloud" ? '<button disabled title="Finalizing is a server step that arrives with payments">Finalize (coming)</button>' : '<button data-fin="1">Finalize this scheme</button>')}<button id="view" type="button">Table / cards</button><button class="main" id="print">Print or save as PDF</button><button id="dlword" title="A Word file built in your browser. The paid version will be built on the server.">Download Word</button></div>
+    `${st.paid ? "" : WM}<section class="card">${st.paid ? "" : `<div class="warn noprint">Free preview: editing is free. Pay KSh ${priceOf(teachingWeeks(c.cal), st.ai)} to print or download without the watermark.</div>`}<div class="row noprint">${fin ? '<span class="chip ok">Finalized: read-only</span><button id="nv">Make a new version</button>' : '<button id="back">Adjust again</button>' + (store.kind === "cloud" ? '""' : '<button data-fin="1">Finalize this scheme</button>')}<button id="view" type="button">Table / cards</button><button class="main" id="print">Print or save as PDF</button><button id="dlword" title="A Word file built in your browser. The paid version will be built on the server.">Download Word</button></div>
 <div class="row noprint"><label>School<input type="text" data-h="school" value="${esc(st.school)}"></label><label>Teacher<input type="text" data-h="teacher" value="${esc(st.teacher)}"></label><label>Class<input type="text" data-h="cls" value="${esc(st.cls)}"></label></div>
 <p class="mut noprint">Demo: grey italic cells are placeholders. Use Edit on any lesson to add your own text. The Reflection column stays for you to fill.</p>
 <div class="scroll"><table class="doc"><thead><tr><td colspan="10" class="tt"><b id="hd"></b><div id="hi" class="mut"></div></td></tr>
