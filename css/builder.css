@@ -751,3 +751,16 @@ label:has(> [data-s="closeWeeks"]) { display:block; width:100%; padding:12px; bo
 .step input::-webkit-inner-spin-button { display:none; }
 .step button { width:44px; height:44px; padding:0; font-size:20px; }
 .step [data-by="1"] { order:2; }
+/* lesson plans */
+.lp { margin: 0 0 22px; padding: 0 0 18px; border-bottom: 2px solid var(--line); }
+.lphead { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 8px; }
+table.lpt { margin: 0 0 10px; }
+table.lpt th { width: 26%; background: var(--bg); color: var(--ink); font-size: 13px; }
+table.lpt td p { margin: 0 0 6px; }
+table.lpt ul { margin: 0; padding-left: 18px; }
+@media print {
+  #plans .lp { break-after: page; border: 0; }
+  table.lpt th { background: #eee; color: #000; }
+  .wm + .lpwrap table.lpt { -webkit-print-color-adjust: exact; print-color-adjust: exact; background-repeat: repeat;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='260'%3E%3Ctext x='210' y='130' text-anchor='middle' dominant-baseline='middle' transform='rotate(-24 210 130)' font-family='Arial,sans-serif' font-size='44' font-weight='700' letter-spacing='6' fill='%23000' fill-opacity='0.12'%3EPREVIEW%3C/text%3E%3C/svg%3E"); }
+}

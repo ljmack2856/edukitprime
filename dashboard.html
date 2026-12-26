@@ -157,6 +157,9 @@
           <button role="tab" data-tab="schemes" aria-selected="true">
             My schemes
           </button>
+          <button role="tab" data-tab="plans" aria-selected="false">
+            My lesson plans
+          </button>
           <button role="tab" data-tab="payments" id="tab-payments" hidden>
             Payments and downloads
           </button>
@@ -172,7 +175,9 @@
             appear here.
           </p>
         </section>
-
+        <section role="tabpanel" data-panel="plans" hidden>
+          <div id="plans"></div>
+        </section>
         <section role="tabpanel" data-panel="payments" hidden>
           <div class="card empty">
             <h2>No purchases yet</h2>

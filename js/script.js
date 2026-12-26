@@ -5,7 +5,7 @@ function setT(t){try{if(t==='system'){R.removeAttribute('data-theme');localStora
  document.querySelectorAll('[data-t]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.t===t)})}
 document.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){setT(b.dataset.t)}});setT(cur());
 /* announcement: set text + id here only when there is news */
-var A={id:'',text:''},an=document.getElementById('announce');
+var A={id:'lesson-plans-1',text:'New: lesson plans are here. Tap to see how they work.'},an=document.getElementById('announce');
 try{if(A.text&&localStorage.getItem('ed-ann')!==A.id){document.getElementById('annText').textContent=A.text;an.hidden=false}}catch(e){}
 an.querySelector('button').onclick=function(){an.hidden=true;try{localStorage.setItem('ed-ann',A.id)}catch(e){}};
 /* search palette (sample data until the curriculum index exists) */
@@ -124,4 +124,11 @@ else{new IntersectionObserver(function(es){ai.vis=es[0].isIntersecting;if(ai.vis
  document.addEventListener('visibilitychange',function(){if(!document.hidden)aiTick()})}
 
 var yr=$('#yr');if(yr)yr.textContent=new Date().getFullYear();
+document.querySelectorAll('.ptabs button').forEach(function(b){b.onclick=function(){
+ document.querySelectorAll('.ptabs button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});
+ document.querySelectorAll('[data-panel]').forEach(function(p){p.hidden=p.dataset.panel!==b.dataset.p});
+}});
+if(location.hash==='#plans'){var pb=document.querySelector('.ptabs [data-p=plans]');if(pb)pb.click()}
+var at=document.getElementById('annText');at.style.cursor='pointer';
+at.onclick=function(){var b=document.querySelector('.ptabs [data-p=plans]');if(b){b.click();b.scrollIntoView({behavior:'smooth',block:'center'})}};
 })();

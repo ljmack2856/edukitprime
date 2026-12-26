@@ -344,6 +344,7 @@ async function loadBundle(db, fs, bundleId) {
         outcomes: outs.map(withLabel),
         exps: exps.map((e) => ({ t: clean(e.text), sub: (e.subItems || []).map(withLabel) })),
         qs: qs.map(withLabel),
+                sup: x.supplements || {},
       };
     });
   });
@@ -429,7 +430,7 @@ const SETTINGS = [
   "year", "term", "start", "end", "src", "loaded", "blocked", "pat", "from", "mode", "prio", "lock", "skip", "zero",
   "ai", "styles", "school", "teacher", "cls", "paid", "paidAmount", "plan", "fromLesson", "to", "status",
   "openWeek", "closeWeeks", "assessAll", "assessSub", "resAll", "resCom", "book", "pages", "breakFirstDay", "holidayWork",
-  "bundleId", "subject", "resText", "continuesFrom", "cover", "termFrom", "termLesson",
+  "bundleId", "subject", "resText", "continuesFrom", "cover", "termFrom", "termLesson", "savedScheme", "savedPlans",
 ];
 // One storage layer. Today: this browser. Later: the same calls against Firestore (users/{uid}/schemes/...).
 const Store = {
@@ -516,7 +517,7 @@ const Store = {
   },
   clear(id) {
     this.keys("ekp:")
-      .filter((k) => k.startsWith("ekp:s:" + id) || k.startsWith("ekp:e:" + id + ":"))
+      .filter((k) => k.startsWith("ekp:s:" + id) || k.startsWith("ekp:e:" + id + ":") || k.startsWith("ekp:p:" + id + ":"))
       .forEach((k) => this.del(k));
   },
 };
@@ -568,7 +569,7 @@ function save() {
       const v = st.version + 1,
         o = {};
       keysFor().forEach((k) => {
-        o[k] = st[k];
+              if (st[k] !== undefined) o[k] = st[k];
       });
       o.version = v;
       o.updatedAt = new Date().toISOString();
@@ -592,6 +593,8 @@ async function boot() {
   } catch (e) {
     saveFailed(e);
   }
+    st.savedScheme = s ? s.savedScheme : false;
+  st.savedPlans = s ? s.savedPlans : false;
   if (s) {
     keysFor().forEach((k) => {
       if (k in s) st[k] = s[k];
@@ -954,6 +957,7 @@ async function initCloud() {
             if (!openDone && OPEN) {
         openDone = true;
         await switchTo({ id: OPEN });
+              if (st.id === OPEN) { openScheme(); if (QS.get("view") === "plans") { const b = $("lpopen"); if (b) b.click(); } }
       }
     } else {
       CATALOG = [];
@@ -1870,7 +1874,7 @@ function renderScheme() {
   if (Object.keys(CONTENT).length) body += `<tr><td colspan="10" class="mut sm">${esc(srcNote())}</td></tr>`;
   body += `<tr><td colspan="10" class="mut sm">${esc(appxNote())}</td></tr>`;
   $("scheme").innerHTML =
-    `${st.paid ? "" : WM}<section class="card">${st.paid ? "" : `<div class="warn noprint">Free preview: editing is free. Pay KSh ${priceOf(teachingWeeks(c.cal), st.ai)} to print or download without the watermark.</div>`}<div class="row noprint">${fin ? '<span class="chip ok">Finalized: read-only</span><button id="nv">Make a new version</button>' : '<button id="back">Adjust again</button>' + (store.kind === "cloud" ? '""' : '<button data-fin="1">Finalize this scheme</button>')}<button id="view" type="button">Table / cards</button><button class="main" id="print">Print or save as PDF</button><button id="dlword" title="A Word file built in your browser. The paid version will be built on the server.">Download Word</button></div>
+    `${st.paid ? "" : WM}<section class="card">${st.paid ? "" : `<div class="warn noprint">Free preview: editing is free. Pay KSh ${priceOf(teachingWeeks(c.cal), st.ai)} to print or download without the watermark.</div>`}<div class="row noprint">${fin ? '<span class="chip ok">Finalized: read-only</span><button id="nv">Make a new version</button>' : '<button id="back">Adjust again</button>' + (store.kind === "cloud" ? '' : '<button data-fin="1">Finalize this scheme</button>')}<button id="view" type="button">Table / cards</button><button type="button" data-save="savedScheme">${st.savedScheme === false ? "Save" : "Saved ✓"}</button><button class="main" id="print">Print or save as PDF</button><button id="dlword" title="A Word file built in your browser. The paid version will be built on the server.">Download Word</button></div>
 <div class="row noprint"><label>School<input type="text" data-h="school" value="${esc(st.school)}"></label><label>Teacher<input type="text" data-h="teacher" value="${esc(st.teacher)}"></label><label>Class<input type="text" data-h="cls" value="${esc(st.cls)}"></label></div>
 <p class="mut noprint">Demo: grey italic cells are placeholders. Use Edit on any lesson to add your own text. The Reflection column stays for you to fill.</p>
 <div class="scroll"><table class="doc"><thead><tr><td colspan="10" class="tt"><b id="hd"></b><div id="hi" class="mut"></div></td></tr>
@@ -2096,6 +2100,7 @@ function pollPay(ref, t0) {
 function unlock(due) {
   st.paid = true;
   st.paidAmount = (st.paidAmount || 0) + (due || 0);
+  st.savedScheme = true;
     lastJson = "";
   save();
   $("modal").hidden = true;
@@ -2402,6 +2407,7 @@ document.addEventListener("click", (e) => {
   else if (t.dataset.rpsend) sendReport(t.dataset.rpsend);
   else if (t.dataset.open) switchTo({ id: t.dataset.open });
   else if (id === "newdraft") {
+        if (!confirm("Reset this scheme? Your dates and lesson edits will be removed. If you already paid, your payment is kept.")) return;
     store
       .clear(st.id)
       .catch(() => {})

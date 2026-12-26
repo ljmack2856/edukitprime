@@ -40,17 +40,26 @@ export function createCloudStore({ db, uid, fs }) {
       q.forEach(d => { out[d.id] = d.data(); });
       return out;
     },
-    async clear(id) {                                          // deletes the edits, then the scheme (drafts only)
+       async putPlanEdit(id, docId, edit) { await fs.setDoc(fs.doc(db, "users", uid, "schemes", id, "lessonPlanEdits", docId), edit); },
+    async delPlanEdit(id, docId) { await fs.deleteDoc(fs.doc(db, "users", uid, "schemes", id, "lessonPlanEdits", docId)); },
+    async loadPlanEdits(id) {
+      const q = await fs.getDocs(fs.collection(db, "users", uid, "schemes", id, "lessonPlanEdits")), out = {};
+      q.forEach(d => { out[d.id] = d.data(); });
+      return out;
+    },
+    async clear(id) {                                          // deletes all edits, then the scheme (drafts only)
       const q = await fs.getDocs(editsCol(id));
-      await Promise.all(q.docs.map(d => fs.deleteDoc(d.ref)));
+      const p = await fs.getDocs(fs.collection(db, "users", uid, "schemes", id, "lessonPlanEdits"));
+      await Promise.all([...q.docs, ...p.docs].map(d => fs.deleteDoc(d.ref)));
       await fs.deleteDoc(schemeRef(id));
     },
+        async unsave(id, flag, version) { await fs.updateDoc(schemeRef(id), { [flag]: false, version: version + 1, updatedAt: fs.serverTimestamp() }); },
         async listSchemes() {
       const q = await fs.getDocs(fs.collection(db, "users", uid, "schemes")), out = [];
       q.forEach(d => {
         const x = d.data();
         out.push({ id: d.id, title: x.title, bundleId: x.bundleId, year: x.year, term: x.term,
-          status: x.status, version: x.version,
+          status: x.status, version: x.version,savedScheme: x.savedScheme, savedPlans: x.savedPlans,
           updatedAt: x.updatedAt && x.updatedAt.toDate ? x.updatedAt.toDate().toISOString() : "" });
       });
       return out;

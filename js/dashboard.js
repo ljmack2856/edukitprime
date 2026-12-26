@@ -51,7 +51,7 @@
   })();
 
   // ---- Tabs (the hash names are plain words so links like dashboard.html#schemes work) ----
-  const tabOk = (t) => ["schemes", "payments", "account"].includes(t) && (t !== "payments" || PAYMENTS_LIVE);
+  const tabOk = (t) => ["schemes", "plans", "payments", "account"].includes(t) && (t !== "payments" || PAYMENTS_LIVE);
   function showTab(t) {
     if (!tabOk(t)) t = "schemes";
     document.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
@@ -70,30 +70,47 @@
 
   // ---- Drawing the page ----
   function renderTiles() {
-    $("tCount").textContent = list ? String(list.length) : "-";
+    $("tCount").textContent = list ? String(list.filter((x) => x.savedScheme !== false).length) : "-";
     const last = list && list.length ? fmtDate(list[0].updatedAt) : "";
     $("tLast").textContent = last || "-";
   }
+    const paid = {};
+  let checked = null;
+  async function checkPaid() {
+    const ids = [];
+    list.forEach((x) => { if (x.savedScheme !== false) ids.push(x.id); if (x.savedPlans) ids.push(x.id + ".lp"); });
+    try {
+      const tok = await user.getIdToken();
+      await Promise.all(ids.map(async (id) => {
+        const r = await fetch("https://edullumia-pay.mosotipeter3.workers.dev/entitlement?schemeId=" + encodeURIComponent(id), { headers: { Authorization: "Bearer " + tok } });
+        if (r.ok) paid[id] = (await r.json()).paid;
+      }));
+    } catch (e) {}
+    renderSchemes();
+  }
+  function rows(kind) {
+    const plans = kind === "savedPlans";
+    const items = list.filter((x) => (plans ? x.savedPlans : x.savedScheme !== false));
+    if (!items.length) return `<div class="card empty"><h2>Nothing saved yet</h2><p class="mut">Press Save on a ${plans ? "lesson plan" : "scheme"} preview and it appears here.</p><a class="btn main" href="scheme-builder.html">Open the builder</a></div>`;
+    return items.map((x) => {
+      const p = paid[x.id + (plans ? ".lp" : "")];
+      const tag = p === undefined ? "" : ` <span class="chip${p ? " ok" : ""}">${p ? "Paid" : "Not paid"}</span>`;
+      return `<div class="sch"><div class="nm"><b>${esc(x.title || "Untitled scheme")}</b>${tag}<div class="mut">${x.updatedAt ? "Edited " + esc(fmtDate(x.updatedAt)) : ""}</div></div><a class="btn main sm" href="scheme-builder.html?open=${encodeURIComponent(x.id)}${plans ? "&view=plans" : ""}">Open</a>${!plans && !x.savedPlans ? `<a class="btn sm" href="scheme-builder.html?open=${encodeURIComponent(x.id)}&view=plans">Make lesson plans</a>` : ""}<button class="sm" data-del="${esc(x.id)}" data-kind="${kind}">Remove</button></div>`;
+    }).join("");
+  }
   function renderSchemes() {
-    const el = $("schemes");
+    const el = $("schemes"), pl = $("plans");
     if (loadErr) {
-      el.innerHTML = `<div class="warn">${esc(loadErr)} <button class="sm" data-act="retry">Try again</button></div>`;
+      el.innerHTML = pl.innerHTML = `<div class="warn">${esc(loadErr)} <button class="sm" data-act="retry">Try again</button></div>`;
       return;
     }
     if (list === null) {
-      el.innerHTML = '<p class="mut">Loading your schemes…</p>';
+      el.innerHTML = pl.innerHTML = '<p class="mut">Loading…</p>';
       return;
     }
-    if (!list.length) {
-      el.innerHTML = `<div class="card empty"><h2>No saved schemes yet</h2><p class="mut">A scheme is saved to your account as soon as you change something in the builder.</p><a class="btn main" href="scheme-builder.html">Build your first scheme</a></div>`;
-      return;
-    }
-    el.innerHTML = list
-      .map(
-        (x) =>
-          `<div class="sch"><div class="nm"><b>${esc(x.title || "Untitled scheme")}</b><div class="mut">${x.status === "finalized" ? "Finalized" : "Draft"} · version ${x.version || 0}${x.updatedAt ? " · edited " + esc(fmtDate(x.updatedAt)) : ""}</div></div><a class="btn main sm" href="scheme-builder.html?open=${encodeURIComponent(x.id)}">Open</a><button class="sm" data-del="${esc(x.id)}">Delete</button></div>`,
-      )
-      .join("");
+    el.innerHTML = rows("savedScheme");
+    pl.innerHTML = rows("savedPlans");
+    if (checked !== list) { checked = list; checkPaid(); }
   }
   function renderAccount() {
     const u = user;
@@ -128,21 +145,26 @@
     }
     renderAll();
   }
-  function askDelete(id) {
+   const keepsOther = (x, kind) => (kind === "savedScheme" ? !!x.savedPlans : x.savedScheme !== false);
+  function askDelete(id, kind) {
     const x = (list || []).find((s) => s.id === id);
     if (!x) return;
+    const note = keepsOther(x, kind)
+      ? `It leaves this list only. Your saved ${kind === "savedScheme" ? "lesson plans" : "scheme"} and edits stay.`
+      : "It and your edits are deleted from your account. Any payment stays: build the same class, subject, term and year to download it again.";
     $("modal").hidden = false;
-    $("modal").innerHTML = `<div class="card"><h2>Delete this scheme?</h2><p class="mut"><b>${esc(x.title || "Untitled scheme")}</b> and all your lesson edits will be removed from your account. This cannot be undone.</p><div class="row"><button class="main" data-confirm="${esc(id)}">Delete</button><button data-act="cancel">Cancel</button></div><div id="delmsg"></div></div>`;
+    $("modal").innerHTML = `<div class="card"><h2>Remove this?</h2><p class="mut"><b>${esc(x.title || "Untitled scheme")}</b>. ${note}</p><div class="row"><button class="main" data-confirm="${esc(id)}" data-kind="${kind}">Remove</button><button data-act="cancel">Cancel</button></div><div id="delmsg"></div></div>`;
   }
-  async function doDelete(id, btn) {
+  async function doDelete(id, btn, kind) {
     btn.disabled = true;
+    const x = list.find((s) => s.id === id);
     try {
-      await store.clear(id);
-      list = list.filter((s) => s.id !== id);
+      if (keepsOther(x, kind)) { await store.unsave(id, kind, x.version); x.version++; x[kind] = false; }
+      else { await store.clear(id); list = list.filter((s) => s.id !== id); }
       $("modal").hidden = true;
       renderAll();
     } catch (e) {
-      $("delmsg").innerHTML = `<div class="warn">Could not delete this scheme (${esc(errText(e))}). Finalized schemes may not be deletable.</div>`;
+      $("delmsg").innerHTML = `<div class="warn">Could not remove this (${esc(errText(e))}).</div>`;
       btn.disabled = false;
     }
   }
@@ -150,8 +172,8 @@
   document.addEventListener("click", (e) => {
     const t = e.target.closest("button, a");
     if (!t) return;
-    if (t.dataset.del) askDelete(t.dataset.del);
-    else if (t.dataset.confirm) doDelete(t.dataset.confirm, t);
+    if (t.dataset.del) askDelete(t.dataset.del, t.dataset.kind);
+    else if (t.dataset.confirm) doDelete(t.dataset.confirm, t, t.dataset.kind);
     else if (t.dataset.act === "cancel") $("modal").hidden = true;
     else if (t.dataset.act === "retry") loadList();
     else if (t.id === "signin") signIn();
