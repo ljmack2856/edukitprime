@@ -272,7 +272,7 @@
       '<div class="row noprint"><button id="lpback" type="button">Back to scheme</button>' +
       '<label>Jump to lesson<select id="lpjump"><option value="">Choose...</option>' + ps.map((p) => '<option value="' + esc(p.key) + '">Week ' + p.week + " \u00B7 Lesson " + p.no + " \u00B7 " + esc(p.subCode) + "</option>").join("") + "</select></label>" +
       '<label>' + esc(L.len) + ' (' + esc(L.min) + ')<select id="lpmin">' + [30, 35, 40].map((m) => '<option' + (m === minutes()[3] ? " selected" : "") + ">" + m + "</option>").join("") + "</select></label>" +
-      '<button type="button" data-save="savedPlans">' + (st.savedPlans ? "Saved ✓" : "Save") + '</button><button class="main" id="lpprint" type="button">Print or save as PDF</button><button id="lpdl" type="button">Download Word</button></div>' +
+      '<span style="flex-basis:100%"></span><button type="button" data-save="savedPlans">' + (st.savedPlans ? "Saved ✓" : "Save") + '</button><button class="main" id="lpprint" type="button">Print or save as PDF</button><button id="lpdl" type="button">Download Word</button></div>' +
       (lpPaid ? "" : '<div class="warn noprint">Free preview: editing is free. Pay KSh ' + LP_PRICE + " to print or download the lesson plans without the watermark.</div>") +
       (ps.some((p) => !p.hasText) ? '<div class="warn noprint">The curriculum text is not loaded. Sign in to see the full lesson plans.</div>' : "") +
             '<div class="noprint" style="border:2px solid var(--accent);border-radius:14px;padding:14px;margin:12px 0"><b>First, choose where and how your lessons take place</b><p class="mut">This applies to every lesson. To change one lesson, use its Edit button.</p>' + picker("lp", schemeWhere(), schemeHow()) + "</div>" +
