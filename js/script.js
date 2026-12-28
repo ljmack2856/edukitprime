@@ -11,8 +11,16 @@ an.querySelector('button').onclick=function(){an.hidden=true;try{localStorage.se
 /* search palette (sample data until the curriculum index exists) */
 var D=['Grade 6 English: Listening and Speaking','Grade 6 English: Reading','Grade 1 Mathematics: Numbers','Grade 2 Kiswahili: Kusikiliza na Kuzungumza','Grade 4 Science and Technology: Living things','Grade 8 Social Studies: Map reading'];
 var dl=document.getElementById('search'),q=document.getElementById('q'),rs=document.getElementById('rs');
-function draw(){var v=q.value.toLowerCase().trim(),n=0;rs.innerHTML='';if(!v)return;SCHEMES.forEach(function(G,i){G.s.forEach(function(x){var t=G.g+' '+x;if(n<8&&t.toLowerCase().indexOf(v)>-1){n++;var li=document.createElement('li'),a=document.createElement('a');a.href=link(i,x);a.textContent=t;li.appendChild(a);rs.appendChild(li)}})});if(!n){var li=document.createElement('li');li.textContent='Nothing found yet. More subjects are added regularly.';rs.appendChild(li)}}
-function openS(){draw();dl.showModal();q.focus()}
+var NOTES=null;
+function loadNotes(){if(NOTES)return;NOTES=[];fetch('https://edullumia-pay.mosotipeter3.workers.dev/notes/catalog').then(function(r){return r.json()}).then(function(j){NOTES=j.subjects;draw()}).catch(function(){NOTES=null})}
+function draw(){var v=q.value.toLowerCase().trim();rs.innerHTML='';if(!v)return;var all=[];
+ (NOTES||[]).forEach(function(s){all.push({t:'Grade '+s.grade+' '+s.name+' notes',h:'notes.html#'+s.id})});
+ SCHEMES.forEach(function(G,i){G.s.forEach(function(x){all.push({t:G.g+' '+x+' scheme of work',h:link(i,x)});all.push({t:G.g+' '+x+' lesson plans',h:link(i,x)+'&product=plans'})})});
+ var words=v.split(/\s+/).map(function(w){return w.replace(/s$/,'')});
+ var hit=all.filter(function(a){var t=' '+a.t.toLowerCase()+' ';return words.every(function(w){return t.indexOf(' '+w+(/^\d+$/.test(w)?' ':''))>-1})}).slice(0,8);
+ hit.forEach(function(h){var li=document.createElement('li'),a=document.createElement('a');a.href=h.h;a.textContent=h.t;li.appendChild(a);rs.appendChild(li)});
+ if(!hit.length){var li=document.createElement('li');li.textContent='Nothing found. Try a grade and a subject.';rs.appendChild(li)}}
+function openS(){loadNotes();draw();dl.showModal();q.focus()}
 document.getElementById('sbtn').onclick=openS;q.oninput=draw;
 dl.addEventListener('click',function(e){if(e.target===dl)dl.close()});
 addEventListener('keydown',function(e){if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openS()}});

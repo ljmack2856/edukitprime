@@ -119,7 +119,8 @@
       <section class="card gate" id="gate" hidden>
         <h1>Your dashboard</h1>
         <p class="mut">
-          Sign in to see your saved schemes and manage your account.
+          Sign in to see your schemes, lesson plans and notes and manage your
+          account.
         </p>
         <button class="main" id="signin" type="button">
           Continue with Google
@@ -139,20 +140,29 @@
             <h1 id="hello">Your dashboard</h1>
             <p class="mut">Everything you have built, in one place.</p>
           </div>
-          <a class="btn main" href="scheme-builder.html">New scheme</a>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap">
+            <a class="btn main" href="scheme-builder.html">New scheme</a>
+            <a class="btn" href="scheme-builder.html?product=plans"
+              >New lesson plans</a
+            >
+            <a class="btn" href="notes.html">Browse notes</a>
+          </div>
         </div>
 
         <div class="tiles">
           <div class="tile">
-            <div class="mut">Saved schemes</div>
+            <div class="mut">Schemes</div>
             <div class="big" id="tCount">0</div>
           </div>
           <div class="tile">
-            <div class="mut">Last edited</div>
-            <div class="big" id="tLast">-</div>
+            <div class="mut">Lesson plans</div>
+            <div class="big" id="tPlans">0</div>
+          </div>
+          <div class="tile">
+            <div class="mut">Notes subjects</div>
+            <div class="big" id="tNotes">-</div>
           </div>
         </div>
-
         <div class="tabs" role="tablist" aria-label="Dashboard sections">
           <button role="tab" data-tab="schemes" aria-selected="true">
             My schemes

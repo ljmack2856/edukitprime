@@ -81,44 +81,56 @@
       dialog::backdrop {
         background: rgba(0, 0, 0, 0.5);
       }
-      #subjects{grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))}
-.foot{text-align:center}
+      #subjects {
+        grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+      }
+      .foot {
+        text-align: center;
+      }
+      .wide a,
+      .foot a {
+        color: inherit;
+      }
     </style>
   </head>
   <body>
-   <header class="hdr">
-  <div class="hdr-in">
-    <a class="brand" href="index.html" aria-label="Edullumia home">
-      <svg viewBox="18 -2 64 96" aria-hidden="true">
-        <path class="m-ink" d="M22,92L22,39Q22,32 29,32L37,32Q44,32 44,39L44,92Z"/>
-        <path class="m-acc" d="M56,92L56,56Q56,49 63,49L71,49Q78,49 78,56L78,92Z"/>
-        <path class="m-flame" d="M33,28.5C28.6,28.5 25.5,25.3 25.5,21.3C25.5,15.5 31,12.8 34.4,7.4C36,4.9 37.6,3 38.8,.8C43.6,6.6 40.5,14.5 40.5,21.3C40.5,25.3 37.4,28.5 33,28.5Z"/>
-        <circle class="m-flame" cx="67" cy="40" r="3.4"/>
-      </svg>
-      <span>Edullumia</span>
-    </a>
-    <button class="menu-btn" id="menubtn" type="button" aria-label="Menu">☰</button>
-    <div class="hdr-links">
-      <a href="index.html">Home</a>
-      <a href="scheme-builder.html">Schemes</a>
-      <a href="scheme-builder.html?product=plans">Lesson plans</a>
-      <a href="dashboard.html#notes">My notes</a>
-      <span class="mut" id="who"></span>
-      <button type="button" class="linkbtn" id="auth" hidden>Sign in</button>
-      <button type="button" class="linkbtn" id="theme">Light / dark</button>
-    </div>
-  </div>
-</header>
-<main class="wide">
-        <a href="index.html">← Edullumia</a
-        ><span
-          ><a href="dashboard.html#notes">My notes</a>
-          <span id="who" class="mut"></span>
-          <button type="button" class="sm" id="auth" hidden>
+    <header class="hdr">
+      <div class="hdr-in">
+        <a class="brand" href="index.html" aria-label="Edullumia home">
+          <svg viewBox="18 -2 64 96" aria-hidden="true">
+            <path
+              class="m-ink"
+              d="M22,92L22,39Q22,32 29,32L37,32Q44,32 44,39L44,92Z"
+            />
+            <path
+              class="m-acc"
+              d="M56,92L56,56Q56,49 63,49L71,49Q78,49 78,56L78,92Z"
+            />
+            <path
+              class="m-flame"
+              d="M33,28.5C28.6,28.5 25.5,25.3 25.5,21.3C25.5,15.5 31,12.8 34.4,7.4C36,4.9 37.6,3 38.8,.8C43.6,6.6 40.5,14.5 40.5,21.3C40.5,25.3 37.4,28.5 33,28.5Z"
+            />
+            <circle class="m-flame" cx="67" cy="40" r="3.4" />
+          </svg>
+          <span>Edullumia</span>
+        </a>
+        <button class="menu-btn" id="menubtn" type="button" aria-label="Menu">
+          ☰
+        </button>
+        <div class="hdr-links">
+          <a href="index.html">Home</a>
+          <a href="scheme-builder.html">Schemes</a>
+          <a href="scheme-builder.html?product=plans">Lesson plans</a>
+          <a href="dashboard.html#notes">My notes</a>
+          <span class="mut" id="who"></span>
+          <button type="button" class="linkbtn" id="auth" hidden>
             Sign in
-          </button></span
-        >
-      </p>
+          </button>
+          <button type="button" class="linkbtn" id="theme">Light / dark</button>
+        </div>
+      </div>
+    </header>
+    <main class="wide">
       <h1>Teaching notes</h1>
       <div
         class="chips"
@@ -132,9 +144,11 @@
       <div id="detail"></div>
     </main>
     <footer class="foot">
-  Notes follow KICD curriculum designs. Edullumia is not endorsed by KICD.<br>
-  <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="https://wa.me/254768416047">WhatsApp</a>
-</footer>
+      Notes follow KICD curriculum designs. Edullumia is not endorsed by
+      KICD.<br />
+      <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> ·
+      <a href="https://wa.me/254768416047">WhatsApp</a>
+    </footer>
     <dialog id="pay">
       <h2 id="payt">Buy notes</h2>
       <label
@@ -152,13 +166,18 @@
       </div>
     </dialog>
     <script type="module">
-        document.getElementById("menubtn").onclick = () => document.querySelector(".hdr-links").classList.toggle("open");
-document.getElementById("theme").onclick = () => {
-  const root = document.documentElement;
-  const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-  root.dataset.theme = dark ? "light" : "dark";
-  try { localStorage.setItem("ed-theme", root.dataset.theme); } catch (e) {}
-};
+      document.getElementById("menubtn").onclick = () =>
+        document.querySelector(".hdr-links").classList.toggle("open");
+      document.getElementById("theme").onclick = () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme
+          ? root.dataset.theme === "dark"
+          : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        try {
+          localStorage.setItem("ed-theme", root.dataset.theme);
+        } catch (e) {}
+      };
       const API = "https://edullumia-pay.mosotipeter3.workers.dev";
       const SDK = "https://www.gstatic.com/firebasejs/13.1.0/";
       const PARTS = [

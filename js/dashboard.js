@@ -69,10 +69,9 @@
   addEventListener("hashchange", () => showTab(location.hash.slice(1)));
 
   // ---- Drawing the page ----
-  function renderTiles() {
+   function renderTiles() {
     $("tCount").textContent = list ? String(list.filter((x) => x.savedScheme !== false).length) : "-";
-    const last = list && list.length ? fmtDate(list[0].updatedAt) : "";
-    $("tLast").textContent = last || "-";
+    $("tPlans").textContent = list ? String(list.filter((x) => x.savedPlans).length) : "-";
   }
     const paid = {};
   let checked = null;
@@ -201,7 +200,8 @@
       if (!r.ok) throw new Error();
            const { mine } = await r.json();
       const { subjects } = await (await fetch("https://edullumia-pay.mosotipeter3.workers.dev/notes/catalog")).json();
-      const items = subjects.filter((s) => mine[s.id].owned.length);
+          const items = subjects.filter((s) => mine[s.id].owned.length);
+      $("tNotes").textContent = items.length;
       el.innerHTML = items.length
         ? items.map((s) => `<div class="sch"><div class="nm"><b>Grade ${s.grade} ${esc(s.name)}</b></div><a class="btn main sm" href="notes.html#${s.id}">Download</a></div>`).join("")
         : `<div class="card empty"><h2>No notes yet</h2><a class="btn main" href="notes.html">See the notes</a></div>`;
