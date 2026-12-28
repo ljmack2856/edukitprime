@@ -91,6 +91,55 @@
       .foot a {
         color: inherit;
       }
+      #detail {
+        scroll-margin-top: 90px;
+      }
+      .ft {
+        background: #1b1a17;
+        color: #f2efe8;
+        padding: 56px 20px 24px;
+        margin-top: 56px;
+      }
+      .ft-top,
+      .ft-bot {
+        max-width: 920px;
+        margin: 0 auto;
+      }
+      .ft-top {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 32px;
+      }
+      .ft-brand {
+        font-size: 20px;
+        margin: 0;
+      }
+      .ft-col {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .ft-col h4 {
+        margin: 0;
+        font-size: 12px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #b5b0a6;
+      }
+      .ft a {
+        color: #f2efe8;
+        text-decoration: none;
+      }
+      .ft a:hover {
+        color: #d4874a;
+      }
+      .ft-bot {
+        border-top: 1px solid #34322d;
+        margin-top: 40px;
+        padding-top: 20px;
+        font-size: 14px;
+        color: #b5b0a6;
+      }
     </style>
   </head>
   <body>
@@ -143,11 +192,36 @@
       <div id="msg" class="warn" role="status" hidden></div>
       <div id="detail"></div>
     </main>
-    <footer class="foot">
-      Notes follow KICD curriculum designs. Edullumia is not endorsed by
-      KICD.<br />
-      <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> ·
-      <a href="https://wa.me/254768416047">WhatsApp</a>
+    <footer class="ft">
+      <div class="ft-top">
+        <p class="ft-brand">
+          Planning tools for Kenyan teachers, built on the KICD curriculum.
+        </p>
+        <nav class="ft-col">
+          <h4>Explore</h4>
+          <a href="scheme-builder.html">Schemes</a
+          ><a href="scheme-builder.html?product=plans">Lesson plans</a
+          ><a href="notes.html">Teaching notes</a
+          ><a href="index.html#faq">FAQ</a>
+        </nav>
+        <nav class="ft-col">
+          <h4>Legal</h4>
+          <a href="terms.html">Terms of Service</a
+          ><a href="privacy.html">Privacy Policy</a>
+        </nav>
+        <nav class="ft-col">
+          <h4>Contact</h4>
+          <a href="mailto:mosotipeter3@gmail.com">Email us</a
+          ><a href="https://wa.me/254768416047">WhatsApp</a
+          ><a href="https://whatsapp.com/channel/0029VbDvEmb7tkjBja7qgh14"
+            >WhatsApp channel</a
+          ><a href="https://t.me/edullumia">Telegram</a>
+        </nav>
+      </div>
+      <p class="ft-bot">
+        © <span id="yr">2026</span> Edullumia. Curriculum content is based on
+        KICD curriculum designs. Not endorsed by KICD.
+      </p>
     </footer>
     <dialog id="pay">
       <h2 id="payt">Buy notes</h2>
@@ -178,6 +252,7 @@
           localStorage.setItem("ed-theme", root.dataset.theme);
         } catch (e) {}
       };
+      document.getElementById("yr").textContent = new Date().getFullYear();
       const API = "https://edullumia-pay.mosotipeter3.workers.dev";
       const SDK = "https://www.gstatic.com/firebasejs/13.1.0/";
       const PARTS = [
@@ -276,6 +351,13 @@
           }).join("") +
           `</div><section class="card"><h2>Free preview: the first section</h2><img class="peek" src="${esc(current.preview)}" alt="First section of ${esc(current.name)}"></section>`;
       }
+      const toPackages = () =>
+        $("detail").scrollIntoView({
+          block: "start",
+          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "auto"
+            : "smooth",
+        });
       function choose(s) {
         current = s;
         grade = s.grade;
@@ -363,8 +445,10 @@
         if (d.level) choose(list.find((s) => levelOf(s.grade) === d.level));
         else if (d.grade !== undefined)
           choose(list.find((s) => s.grade === +d.grade));
-        else if (d.id) choose(list.find((s) => s.id === d.id));
-        else if (d.p) {
+        else if (d.id) {
+          choose(list.find((s) => s.id === d.id));
+          toPackages();
+        } else if (d.p) {
           if (!user) return signIn();
           if (mine[current.id].owned.includes(d.p))
             return download(current, d.p);
@@ -401,7 +485,9 @@
 
       try {
         list = (await (await call("/notes/catalog")).json()).subjects;
-        choose(list.find((s) => "#" + s.id === location.hash) || list[0]);
+        const wanted = list.find((s) => "#" + s.id === location.hash);
+        choose(wanted || list[0]);
+        if (wanted) toPackages();
       } catch (e) {
         say("The notes list could not load. Reload to try again.");
       }
