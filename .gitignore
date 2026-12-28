@@ -52,3 +52,4 @@ components.json
 eslint.config.js
 jsconfig.json
 ai-test/
+*.zip

@@ -51,7 +51,7 @@
   })();
 
   // ---- Tabs (the hash names are plain words so links like dashboard.html#schemes work) ----
-  const tabOk = (t) => ["schemes", "plans", "payments", "account"].includes(t) && (t !== "payments" || PAYMENTS_LIVE);
+  const tabOk = (t) => ["schemes", "plans", "notes", "payments", "account"].includes(t) && (t !== "payments" || PAYMENTS_LIVE);
   function showTab(t) {
     if (!tabOk(t)) t = "schemes";
     document.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
@@ -192,6 +192,23 @@
       $("gatemsg").innerHTML = `<div class="warn">Sign-in did not finish (${esc(errText(e))}). Please try again.</div>`;
     }
   }
+    async function renderNotes() {
+    const el = $("notes");
+    el.innerHTML = '<p class="mut">Loading…</p>';
+    try {
+      const tok = await user.getIdToken();
+      const r = await fetch("https://edullumia-pay.mosotipeter3.workers.dev/notes/owned", { headers: { Authorization: "Bearer " + tok } });
+      if (!r.ok) throw new Error();
+           const { mine } = await r.json();
+      const { subjects } = await (await fetch("https://edullumia-pay.mosotipeter3.workers.dev/notes/catalog")).json();
+      const items = subjects.filter((s) => mine[s.id].owned.length);
+      el.innerHTML = items.length
+        ? items.map((s) => `<div class="sch"><div class="nm"><b>Grade ${s.grade} ${esc(s.name)}</b></div><a class="btn main sm" href="notes.html#${s.id}">Download</a></div>`).join("")
+        : `<div class="card empty"><h2>No notes yet</h2><a class="btn main" href="notes.html">See the notes</a></div>`;
+    } catch (e) {
+      el.innerHTML = '<div class="warn">Could not load your notes. Reload to try again.</div>';
+    }
+  }
   async function onUser(u, M) {
     user = u;
     if (!u) {
@@ -209,7 +226,7 @@
       await up.ensureUserProfile(u);
     } catch (e) {}
     store = SM.createCloudStore({ db: FB.db, uid: u.uid, fs: FS });
-    showTab(location.hash.slice(1));
+    showTab(location.hash.slice(1));renderNotes();
     await loadList();
   }
 

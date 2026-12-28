@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Teaching notes | Edullumia</title>
+    <meta
+      name="description"
+      content="KICD-aligned teaching notes by grade and subject. Read the first section free."
+    />
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+    <script>
+      try {
+        var t = localStorage.getItem("ed-theme");
+        if (t) document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="css/builder.css" />
+    <style>
+      .wide {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+      .top {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+        justify-content: space-between;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 12px 0;
+      }
+      .chips button[aria-pressed="true"] {
+        background: var(--ink);
+        color: var(--on-ink, var(--bg));
+        border-color: var(--ink);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+        gap: 12px;
+        margin: 16px 0;
+      }
+      .grid .card {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin: 0;
+      }
+      .grid .card button {
+        margin-top: auto;
+      }
+      .grid .on {
+        border: 2px solid var(--accent);
+      }
+      .price {
+        font-size: 28px;
+        font-weight: 600;
+      }
+      .peek {
+        display: block;
+        width: 100%;
+        max-width: 620px;
+        height: auto;
+        margin: 12px auto;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+      }
+      dialog {
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--surface);
+        color: var(--ink);
+        width: min(420px, 92vw);
+      }
+      dialog::backdrop {
+        background: rgba(0, 0, 0, 0.5);
+      }
+      #subjects{grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))}
+.foot{text-align:center}
+    </style>
+  </head>
+  <body>
+   <header class="hdr">
+  <div class="hdr-in">
+    <a class="brand" href="index.html" aria-label="Edullumia home">
+      <svg viewBox="18 -2 64 96" aria-hidden="true">
+        <path class="m-ink" d="M22,92L22,39Q22,32 29,32L37,32Q44,32 44,39L44,92Z"/>
+        <path class="m-acc" d="M56,92L56,56Q56,49 63,49L71,49Q78,49 78,56L78,92Z"/>
+        <path class="m-flame" d="M33,28.5C28.6,28.5 25.5,25.3 25.5,21.3C25.5,15.5 31,12.8 34.4,7.4C36,4.9 37.6,3 38.8,.8C43.6,6.6 40.5,14.5 40.5,21.3C40.5,25.3 37.4,28.5 33,28.5Z"/>
+        <circle class="m-flame" cx="67" cy="40" r="3.4"/>
+      </svg>
+      <span>Edullumia</span>
+    </a>
+    <button class="menu-btn" id="menubtn" type="button" aria-label="Menu">☰</button>
+    <div class="hdr-links">
+      <a href="index.html">Home</a>
+      <a href="scheme-builder.html">Schemes</a>
+      <a href="scheme-builder.html?product=plans">Lesson plans</a>
+      <a href="dashboard.html#notes">My notes</a>
+      <span class="mut" id="who"></span>
+      <button type="button" class="linkbtn" id="auth" hidden>Sign in</button>
+      <button type="button" class="linkbtn" id="theme">Light / dark</button>
+    </div>
+  </div>
+</header>
+<main class="wide">
+        <a href="index.html">← Edullumia</a
+        ><span
+          ><a href="dashboard.html#notes">My notes</a>
+          <span id="who" class="mut"></span>
+          <button type="button" class="sm" id="auth" hidden>
+            Sign in
+          </button></span
+        >
+      </p>
+      <h1>Teaching notes</h1>
+      <div
+        class="chips"
+        id="levels"
+        role="group"
+        aria-label="School level"
+      ></div>
+      <div class="chips" id="grades" role="group" aria-label="Grade"></div>
+      <div class="grid" id="subjects"></div>
+      <div id="msg" class="warn" role="status" hidden></div>
+      <div id="detail"></div>
+    </main>
+    <footer class="foot">
+  Notes follow KICD curriculum designs. Edullumia is not endorsed by KICD.<br>
+  <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="https://wa.me/254768416047">WhatsApp</a>
+</footer>
+    <dialog id="pay">
+      <h2 id="payt">Buy notes</h2>
+      <label
+        >M-Pesa number (Safaricom)<input
+          type="tel"
+          id="phone"
+          inputmode="numeric"
+          autocomplete="tel"
+          placeholder="0712345678"
+      /></label>
+      <p class="mut" id="paym" role="status" aria-live="polite"></p>
+      <div class="row">
+        <button type="button" class="main" id="payb">Pay</button
+        ><button type="button" id="payx">Close</button>
+      </div>
+    </dialog>
+    <script type="module">
+        document.getElementById("menubtn").onclick = () => document.querySelector(".hdr-links").classList.toggle("open");
+document.getElementById("theme").onclick = () => {
+  const root = document.documentElement;
+  const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = dark ? "light" : "dark";
+  try { localStorage.setItem("ed-theme", root.dataset.theme); } catch (e) {}
+};
+      const API = "https://edullumia-pay.mosotipeter3.workers.dev";
+      const SDK = "https://www.gstatic.com/firebasejs/13.1.0/";
+      const PARTS = [
+        ["t1", "Term 1"],
+        ["t2", "Term 2"],
+        ["t3", "Term 3"],
+        ["year", "Whole year"],
+      ];
+      const LEVELS = [
+        ["Pre-Primary", 0],
+        ["Lower Primary", 3],
+        ["Upper Primary", 6],
+        ["Junior School", 9],
+        ["Senior School", 12],
+      ];
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) =>
+        String(s).replace(
+          /[&<>"]/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+        );
+      const levelOf = (g) => LEVELS.find((l) => g <= l[1])[0];
+      const gradeName = (g) => (g <= 0 ? "PP" + (g + 2) : "Grade " + g); // PP1 is grade -1, PP2 is grade 0
+      let list = [],
+        mine = null,
+        user = null,
+        level,
+        grade,
+        current,
+        picking,
+        timer = 0,
+        signIn = () => {};
+      const say = (t) => {
+        $("msg").textContent = t || "";
+        $("msg").hidden = !t;
+      };
+
+      async function call(path, body) {
+        const headers = user
+          ? { Authorization: "Bearer " + (await user.getIdToken()) }
+          : {};
+        if (body) headers["Content-Type"] = "application/json";
+        const r = await fetch(API + path, {
+          method: body ? "POST" : "GET",
+          headers,
+          body: body && JSON.stringify(body),
+          signal: AbortSignal.timeout(60000),
+        });
+        if (!r.ok)
+          throw new Error(
+            (await r.json().catch(() => ({}))).error ||
+              "The service did not answer. Try again.",
+          );
+        return r;
+      }
+      const chip = (attr, value, label, on) =>
+        `<button type="button" data-${attr}="${esc(value)}" aria-pressed="${on}">${esc(label)}</button>`;
+      function draw() {
+        if (!current) return;
+        const levels = LEVELS.map((l) => l[0]).filter((n) =>
+          list.some((s) => levelOf(s.grade) === n),
+        );
+        $("levels").innerHTML = levels
+          .map((n) => chip("level", n, n, n === level))
+          .join("");
+        const grades = [
+          ...new Set(
+            list.filter((s) => levelOf(s.grade) === level).map((s) => s.grade),
+          ),
+        ].sort((a, b) => a - b);
+        $("grades").innerHTML = grades
+          .map((g) => chip("grade", g, gradeName(g), g === grade))
+          .join("");
+        $("subjects").innerHTML = list
+          .filter((s) => s.grade === grade)
+          .sort((a, b) => a.name.localeCompare(b.name))
+          .map(
+            (s) =>
+              `<article class="card${s.id === current.id ? " on" : ""}"><h3>${esc(s.name)}</h3><p class="mut">${mine?.[s.id]?.owned.length ? "You own notes here" : "From KSh " + Math.min(...Object.values(s.prices))}</p><button type="button" data-id="${esc(s.id)}">View</button></article>`,
+          )
+          .join("");
+        const m = mine?.[current.id];
+        $("detail").innerHTML =
+          `<h2>${gradeName(current.grade)} ${esc(current.name)}</h2><p class="mut">${esc(current.about)} PDF download.</p><div class="grid">` +
+          PARTS.map(([p, name]) => {
+            const owned = m?.owned.includes(p),
+              due = m ? m.due[p] : current.prices[p];
+            const label = owned
+              ? "Download PDF"
+              : !user
+                ? "Sign in to buy"
+                : due === 0
+                  ? "Get it"
+                  : "Buy";
+            return `<article class="card${p === "year" ? " on" : ""}"><h3>${name}</h3><div class="price">${owned ? "Yours" : due === 0 ? "Free for you" : "KSh " + due}</div><p class="mut">${esc(current.terms[p] || "All three terms")}</p>${!owned && due < current.prices[p] ? '<p class="mut">Reduced because of what you have already paid.</p>' : ""}<button type="button" class="main" data-p="${p}" ${user && !m ? "disabled" : ""}>${label}</button></article>`;
+          }).join("") +
+          `</div><section class="card"><h2>Free preview: the first section</h2><img class="peek" src="${esc(current.preview)}" alt="First section of ${esc(current.name)}"></section>`;
+      }
+      function choose(s) {
+        current = s;
+        grade = s.grade;
+        level = levelOf(s.grade);
+        history.replaceState(null, "", "#" + s.id);
+        say("");
+        draw();
+      }
+      async function loadMine() {
+        mine = null;
+        draw();
+        if (!user) return;
+        try {
+          mine = (await (await call("/notes/owned")).json()).mine;
+        } catch (e) {
+          say("Could not check your purchases. Reload to try again.");
+        }
+        draw();
+      }
+      async function download(s, p) {
+        say("Preparing your PDF...");
+        try {
+          const blob = await (
+            await call("/notes/file?id=" + s.id + "&part=" + p)
+          ).blob();
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "Edullumia-" + s.id + "-" + p + ".pdf";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+          say("");
+        } catch (e) {
+          say(e.message);
+        }
+      }
+      async function bought() {
+        clearTimeout(timer);
+        $("pay").close();
+        await loadMine();
+        if (mine?.[picking.s.id].owned.includes(picking.p))
+          download(picking.s, picking.p);
+      }
+      async function start(phone) {
+        const r = await (
+          await call("/pay", {
+            bundleId: "notes",
+            schemeId: "notes." + picking.s.id + "." + picking.p,
+            phone,
+          })
+        ).json();
+        if (r.status === "paid") return bought();
+        $("paym").textContent =
+          "Check your phone and enter your PIN" +
+          (r.amount ? " to pay KSh " + r.amount : "") +
+          ".";
+        poll(r.ref, Date.now());
+      }
+      function poll(ref, began) {
+        clearTimeout(timer);
+        timer = setTimeout(async () => {
+          try {
+            const r = await (
+              await call("/status?ref=" + encodeURIComponent(ref))
+            ).json();
+            if (r.status === "paid") return bought();
+            if (r.status === "failed") {
+              $("paym").textContent =
+                "The payment did not go through. You can try again.";
+              $("payb").disabled = false;
+              return;
+            }
+          } catch (e) {}
+          if (Date.now() - began > 300000) {
+            $("paym").textContent =
+              "No confirmation yet. If you paid, reload the page in a few minutes.";
+            return;
+          }
+          poll(ref, began);
+        }, 3000);
+      }
+      document.querySelector("main").addEventListener("click", (e) => {
+        const d = e.target.dataset;
+        if (d.level) choose(list.find((s) => levelOf(s.grade) === d.level));
+        else if (d.grade !== undefined)
+          choose(list.find((s) => s.grade === +d.grade));
+        else if (d.id) choose(list.find((s) => s.id === d.id));
+        else if (d.p) {
+          if (!user) return signIn();
+          if (mine[current.id].owned.includes(d.p))
+            return download(current, d.p);
+          picking = { s: current, p: d.p };
+          const due = mine[current.id].due[d.p];
+          if (due === 0) return start().catch((err) => say(err.message));
+          $("payt").textContent =
+            current.name +
+            ", " +
+            PARTS.find((x) => x[0] === d.p)[1] +
+            ": KSh " +
+            due;
+          $("paym").textContent =
+            "You will get an M-Pesa prompt. Enter your PIN to pay.";
+          $("payb").disabled = false;
+          $("pay").showModal();
+        }
+      });
+      $("payb").onclick = () => {
+        const phone = $("phone").value.trim();
+        if (!phone) {
+          $("paym").textContent = "Enter your Safaricom number.";
+          return;
+        }
+        $("payb").disabled = true;
+        $("paym").textContent = "Sending the M-Pesa prompt...";
+        start(phone).catch((err) => {
+          $("paym").textContent = err.message;
+          $("payb").disabled = false;
+        });
+      };
+      $("payx").onclick = () => $("pay").close();
+      $("pay").onclose = () => clearTimeout(timer);
+
+      try {
+        list = (await (await call("/notes/catalog")).json()).subjects;
+        choose(list.find((s) => "#" + s.id === location.hash) || list[0]);
+      } catch (e) {
+        say("The notes list could not load. Reload to try again.");
+      }
+      try {
+        const FB = await import(new URL("js/firebase.js", location.href).href);
+        const A = await import(SDK + "firebase-auth.js");
+        signIn = () =>
+          A.signInWithPopup(FB.auth, new A.GoogleAuthProvider()).catch(() => {
+            location.href = "signin.html?next=notes.html";
+          });
+        $("auth").onclick = () => (user ? A.signOut(FB.auth) : signIn());
+        A.onAuthStateChanged(FB.auth, (u) => {
+          user = u;
+          $("who").textContent = u ? u.email || "" : "";
+          $("auth").textContent = u ? "Sign out" : "Sign in";
+          $("auth").hidden = false;
+          say("");
+          loadMine();
+        });
+      } catch (e) {
+        say("Sign-in could not load. Reload to try again.");
+      }
+    </script>
+  </body>
+</html>

@@ -211,3 +211,4 @@ html:not(.ai-on) .pr-grid { grid-template-columns: minmax(0, 440px); }
 .hero h2{font-size:clamp(38px,6.4vw,72px);margin:0 auto;max-width:15ch}
 html:not(.ai-on) .pr-grid{grid-template-columns:1fr 1fr;max-width:840px}
 @media(max-width:700px){html:not(.ai-on) .pr-grid{grid-template-columns:1fr}}
+html:not(.ai-on) .pr-grid{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));max-width:1080px}
