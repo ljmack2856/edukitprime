@@ -360,6 +360,16 @@ async function loadCatalogue(db, fs) {
     const b = d.data();
     out.push({ id: d.id, grade: b.grade, subject: b.subject, reviewStatus: b.reviewStatus || null });
   });
+  // Edullumia History v2 chooser
+  const revised = out.find(b => b.id === "ke-cbe_grade-10_history-and-citizenship_v2");
+  if (revised) {
+    const legacy = out.find(b => b.id === "ke-cbe_grade-10_history-and-citizenship_v1");
+    if (legacy) legacy.reviewStatus = "Legacy v1";
+    if (legacy) {
+      out.splice(out.indexOf(revised), 1);
+      out.splice(out.indexOf(legacy), 0, revised);
+    }
+  }
   return out;
 }
 function fillSelects() {
@@ -836,6 +846,7 @@ function renderChooser() {
     .join("");
   $("selSubject").innerHTML = list
     .filter((b) => b.grade === cur.grade)
+    .filter(b => b.id !== "ke-cbe_grade-10_history-and-citizenship_v1" || cur.id === b.id || !list.some(v => v.id === "ke-cbe_grade-10_history-and-citizenship_v2"))
     .sort((a, b) => String(a.subject).localeCompare(b.subject))
     .map(
       (b) =>
