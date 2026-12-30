@@ -360,6 +360,16 @@ async function loadCatalogue(db, fs) {
     const b = d.data();
     out.push({ id: d.id, grade: b.grade, subject: b.subject, reviewStatus: b.reviewStatus || null });
   });
+  // Edullumia IRE and Home Science v2
+  for (const previousId of ["ke-cbe_grade-10_ire_v1", "ke-cbe_grade-10_home-science_v1"]) {
+    const previous = out.find(b => b.id === previousId);
+    const current = out.find(b => b.id === previousId.slice(0, -1) + "2");
+    if (previous && current) {
+      previous.reviewStatus = "Legacy v1";
+      out.splice(out.indexOf(current), 1);
+      out.splice(out.indexOf(previous), 0, current);
+    }
+  }
   // Edullumia History v2 chooser
   const revised = out.find(b => b.id === "ke-cbe_grade-10_history-and-citizenship_v2");
   if (revised) {
@@ -846,6 +856,7 @@ function renderChooser() {
     .join("");
   $("selSubject").innerHTML = list
     .filter((b) => b.grade === cur.grade)
+    .filter(b => !["ke-cbe_grade-10_ire_v1", "ke-cbe_grade-10_home-science_v1"].includes(b.id) || cur.id === b.id || !list.some(v => v.id === b.id.slice(0, -1) + "2"))
     .filter(b => b.id !== "ke-cbe_grade-10_history-and-citizenship_v1" || cur.id === b.id || !list.some(v => v.id === "ke-cbe_grade-10_history-and-citizenship_v2"))
     .sort((a, b) => String(a.subject).localeCompare(b.subject))
     .map(
