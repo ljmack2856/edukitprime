@@ -457,6 +457,7 @@ function renderCur() {
 let EDITS = {},
   lastJson = "";
 const SETTINGS = [
+  "reserveFromEnd",
   "year", "term", "start", "end", "src", "loaded", "blocked", "pat", "from", "mode", "prio", "lock", "skip", "zero",
   "ai", "styles", "school", "teacher", "cls", "paid", "paidAmount", "plan", "fromLesson", "to", "status",
   "openWeek", "closeWeeks", "assessAll", "assessSub", "resAll", "resCom", "book", "pages", "breakFirstDay", "holidayWork",
@@ -626,13 +627,14 @@ async function boot() {
     st.savedScheme = s ? s.savedScheme : false;
   st.savedPlans = s ? s.savedPlans : false;
   if (s) {
+    // Older drafts omit this flag. Never inherit it from another open draft.
+    st.reserveFromEnd = false;
     keysFor().forEach((k) => {
       if (k in s) st[k] = s[k];
     });
     st.version = s.version || 0;
     st.savedAt = s.updatedAt && s.updatedAt.toDate ? s.updatedAt.toDate().toISOString() : s.updatedAt || "";
   } else {
-    loadCal();
     st.version = 0;
     st.savedAt = "";
   }
@@ -719,6 +721,7 @@ async function continueFromPrevious() {
   if (!ps) return;
   const snapshot = {};
   SETTINGS.forEach((k) => (snapshot[k] = st[k]));
+  st.reserveFromEnd = false;
   Object.keys(ps).forEach((k) => {
     if (SETTINGS.includes(k)) st[k] = ps[k];
   });
@@ -745,6 +748,8 @@ const CARRY = [
 ];
       
 async function startNew(prev, sameBundle) {
+  // The selected bundle's grade is available after ensureBundle completes.
+  loadCal();
   resetPlan();
     st.resText = "";
   st.book = "";
@@ -1249,6 +1254,7 @@ const CAL = {
   "2027|Term 1": {
     start: "2027-01-04",
     end: "2027-04-09",
+    seniorEnd: "2027-04-02",
     src: CIRC,
     breaks: [{ from: "2027-02-19", to: "2027-02-28", reason: "Half term" }],
     holidays: [
@@ -1325,6 +1331,7 @@ const st = {
   continuesFrom: "",
   openWeek: true,
   closeWeeks: 1,
+  reserveFromEnd: true,
   assessAll: ["Observation", "Oral questions", "Written exercise"],
   assessSub: {},
   resAll: ["n:course books", "n:charts and realia"],
@@ -1338,32 +1345,30 @@ const DEFAULTS = JSON.stringify(st);
 const resetState = () => Object.assign(st, JSON.parse(DEFAULTS));
 function loadCal() {
   const c = CAL[st.year + "|" + st.term];
+  st.reserveFromEnd = true;
   st.blocked = st.blocked.filter((b) => !b.official);
   if (c) {
+    const grade = gradeNo(BMETA.grade);
     st.start = c.start;
-    st.end = c.end;
+    st.end = c.seniorEnd && grade >= 10 && grade <= 12 ? c.seniorEnd : c.end;
     st.src = c.src;
-    st.loaded = c;
+    st.loaded = { ...c, end: st.end };
     c.breaks.forEach((b) => st.blocked.push({ from: b.from, to: b.to, reason: b.reason, official: true }));
   } else {
     st.loaded = null;
     st.src = "Teacher-entered";
   }
 }
-// Opening and closing weeks are derived from the settings, not stored as no-lesson days.
-// They apply only when the scheme runs from the term's opening day (and to its closing day).
+// Legacy partial schemes skipped assessments until the teacher edits closing settings.
 function specialBlocks() {
   const out = [];
   if (!st.start || !st.end || toUTC(st.end) < toUTC(st.start)) return out;
   const s = toUTC(st.start),
     e = toUTC(st.end),
     mon = (t) => t - ((new Date(t).getUTCDay() + 6) % 7) * DAY;
-  const atOpen = !st.loaded || st.start === st.loaded.start,
-    atClose = !st.loaded || st.end === st.loaded.end,
-    n = Math.max(0, Math.min(2, parseInt(st.closeWeeks) || 0));
-  
-    
-  if (n && atClose)
+  if (!st.reserveFromEnd && st.loaded && st.end !== st.loaded.end) return out;
+  const n = Math.max(0, Math.min(2, parseInt(st.closeWeeks) || 0));
+  if (n)
     out.push({
       from: iso(Math.max(s, mon(e) - (n - 1) * 7 * DAY)),
       to: st.end,
@@ -1661,9 +1666,12 @@ function renderAdjust() {
     !c.range && f
       ? `<p class="mut">Starts at ${esc(nm(f.u.id))}, lesson ${f.k} of ${f.of}. Ends at ${esc(nm(l.u.id))}, lesson ${l.k} of ${l.of}. ${np ? "The next term continues at " + esc(nm(np.id)) + ", lesson " + np.lesson + " of " + np.of + "." : "That is the end of the book."}</p>`
       : "";
-  const spNote = c.special.length
-    ? `<p class="mut">Kept free of lessons: ${c.special.map((x) => esc(x.reason.toLowerCase())).join(" and ")} (change in step 1).</p>`
-    : "";
+  const [assessment] = c.special;
+  const spNote = assessment
+    ? `<p class="mut">End-term assessment reserved from ${fmt(assessment.from)} to ${fmt(assessment.to)}.</p>`
+    : !st.reserveFromEnd && Number(st.closeWeeks) && st.loaded && st.end !== st.loaded.end
+      ? '<p class="mut">No assessment dates reserved in this saved scheme. Change the closing date or exam weeks to reserve dates.</p>'
+      : "";
   const cc = CAL[st.year + "|" + st.term];
   $("csrc").innerHTML =
     esc(
@@ -1677,7 +1685,8 @@ function renderAdjust() {
           "Schools do not always follow these dates exactly, so change the dates, remove a break and add your own, or untick the options below to match your school.",
         )
       : "") +
-    (cc ? ' <button class="sm" id="calreset">Use official dates</button>' : "");
+    (cc ? ' <button class="sm" id="calreset">Use official dates</button>' : "") +
+    spNote;
   $("sum").innerHTML =
     `<h2>Your plan</h2><div class="row">${tiles}</div>${info}${spNote}` +
     w.map((x) => `<div class="warn">${esc(x)}</div>`).join("") +
@@ -2222,7 +2231,9 @@ document.addEventListener("change", (e) => {
   if (d.s === "year" || d.s === "term") {
     switchTo({ [d.s]: t.value });
     return;
-  } else if (d.s === "start" || d.s === "end") {
+  }
+  if (d.s === "end" || d.s === "closeWeeks") st.reserveFromEnd = true;
+  if (d.s === "start" || d.s === "end") {
     st[d.s] = t.value;
     st.src = st.loaded ? "Teacher-adjusted" : "Teacher-entered";
   } else if (d.s === "from") {

@@ -5,7 +5,7 @@ function setT(t){try{if(t==='system'){R.removeAttribute('data-theme');localStora
  document.querySelectorAll('[data-t]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.t===t)})}
 document.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){setT(b.dataset.t)}});setT(cur());
 /* announcement: set text + id here only when there is news */
-var A={id:'lesson-plans-1',text:'New: lesson plans are here. Tap to see how they work.'},an=document.getElementById('announce');
+var A={id:'teaching-notes-1',text:'Teaching notes are here. Tap to see how they work.'},an=document.getElementById('announce');
 try{if(A.text&&localStorage.getItem('ed-ann')!==A.id){document.getElementById('annText').textContent=A.text;an.hidden=false}}catch(e){}
 an.querySelector('button').onclick=function(){an.hidden=true;try{localStorage.setItem('ed-ann',A.id)}catch(e){}};
 /* search palette (sample data until the curriculum index exists) */
@@ -16,7 +16,7 @@ function loadNotes(){if(NOTES)return;NOTES=[];fetch('https://edullumia-pay.mosot
 function draw(){var v=q.value.toLowerCase().trim();rs.innerHTML='';if(!v)return;var all=[];
  (NOTES||[]).forEach(function(s){all.push({t:'Grade '+s.grade+' '+s.name+' notes',h:'notes.html#'+s.id})});
  SCHEMES.forEach(function(G,i){G.s.forEach(function(x){all.push({t:G.g+' '+x+' scheme of work',h:link(i,x)});all.push({t:G.g+' '+x+' lesson plans',h:link(i,x)+'&product=plans'})})});
- var words=v.split(/\s+/).map(function(w){return w.replace(/s$/,'')});
+ var words=v.split(/\s+/).map(function(w){return w==='physics'?w:w.replace(/s$/,'')});
  var hit=all.filter(function(a){var t=' '+a.t.toLowerCase()+' ';return words.every(function(w){return t.indexOf(' '+w+(/^\d+$/.test(w)?' ':''))>-1})}).slice(0,8);
  hit.forEach(function(h){var li=document.createElement('li'),a=document.createElement('a');a.href=h.h;a.textContent=h.t;li.appendChild(a);rs.appendChild(li)});
  if(!hit.length){var li=document.createElement('li');li.textContent='Nothing found. Try a grade and a subject.';rs.appendChild(li)}}
@@ -27,22 +27,16 @@ addEventListener('keydown',function(e){if((e.metaKey||e.ctrlKey)&&e.key.toLowerC
 
 var $=function(q){return document.querySelector(q)};
 /* ---- Schemes menu data: edit to match what is in Firestore ---- */
-var G1=['CRE','Creative Activities','English','Environmental Activities','IRE','Indigenous Languages','Kiswahili','Mathematics'];
-var G4=['Agriculture and Nutrition','CRE','Creative Arts','English','IRE','Kiswahili','Science and Technology','Social Studies'];
-var G5=['Agriculture and Nutrition','CRE','Creative Arts','English','IRE','Kiswahili','Mathematics','Science and Technology','Social Studies'];
-var G7=['Agriculture and Nutrition','CRE','Creative Arts and Sports','English','IRE','Integrated Science','Kiswahili','Mathematics','Pre-Technical Studies','Social Studies'];
-var G9=['Agriculture and Nutrition','CRE','Creative Arts and Sports','English','IRE','Indigenous Languages','Integrated Science','Kiswahili','Mandarin','Mathematics','Pre-Technical Studies','Social Studies'];
-var G10=['Agriculture','Aviation Technology','Biology','Building Construction','Business Studies','Chemistry','Community Service Learning','Fasihi ya Kiswahili','Geography','History and Citizenship','Home Science','ICT','IRE','Indigenous Language','Kiswahili Lugha','Literature in English','Metal Technology','Music Dance','Physics','Theatre Film'];
-var SCHEMES=[G1,G1,G1,G4,G5,G5,G7,G7,G9,G10].map(function(list,i){return{g:'Grade '+(i+1),s:list}});
+function gradeNo(g){var m=String(g).match(/\d+/);return /pre/i.test(g)?(m?+m[0]/10-1:-1):(m?+m[0]:99)}
+var SCHEMES=Object.keys(ED_CATALOG).sort(function(a,b){return gradeNo(a)-gradeNo(b)}).map(function(g){return{g:g,s:ED_CATALOG[g].slice().sort()}});
 function slug(t){return t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
-function link(i,x){return 'scheme-builder.html?grade='+(i+1)+'&subject='+slug(x)}
-/* ---- desktop mega menu ---- */
+function link(i,x){return 'scheme-builder.html?grade='+gradeNo(SCHEMES[i].g)+'&subject='+slug(x)}
 var sch=$('#sch'),mega=$('#mega'),scrim=$('#scrim'),mgl=$('#mgl'),msu=$('#msu'),msl=$('#msl'),hdr=$('#hdr'),ct;
 mgl.innerHTML=SCHEMES.map(function(G,i){return '<li><button type="button" data-i="'+i+'">'+G.g+'</button></li>'}).join('');
 function fill(i){msl.textContent=SCHEMES[i].g+' subjects';msu.innerHTML=SCHEMES[i].s.map(function(x){return '<li><a href="'+link(i,x)+'">'+x+'</a></li>'}).join('');
  [].forEach.call(mgl.children,function(li,j){li.firstChild.setAttribute('aria-current',j===i)})}
 function pickG(e){var b=e.target.closest('button');if(b)fill(+b.dataset.i)}
-mgl.onmouseover=pickG;mgl.onfocusin=pickG;mgl.onclick=pickG;fill(5);
+mgl.onmouseover=pickG;mgl.onfocusin=pickG;mgl.onclick=pickG;fill(Math.max(0,SCHEMES.findIndex(function(g){return g.g==='Grade 6'})));
 function mOpen(o){clearTimeout(ct);mega.classList.toggle('on',o);scrim.classList.toggle('on',o);sch.setAttribute('aria-expanded',o)}
 sch.onclick=function(e){e.preventDefault();mOpen(!mega.classList.contains('on'))};
 sch.onmouseenter=function(){if(matchMedia('(hover:hover)').matches){clearTimeout(ct);ct=setTimeout(function(){mOpen(true)},90)}};
@@ -138,5 +132,5 @@ document.querySelectorAll('.ptabs button').forEach(function(b){b.onclick=functio
 }});
 if(location.hash==='#plans'){var pb=document.querySelector('.ptabs [data-p=plans]');if(pb)pb.click()}
 var at=document.getElementById('annText');at.style.cursor='pointer';
-at.onclick=function(){var b=document.querySelector('.ptabs [data-p=plans]');if(b){b.click();b.scrollIntoView({behavior:'smooth',block:'center'})}};
+at.onclick=function(){var b=document.querySelector('.ptabs [data-p=notes]');if(b){b.click();b.scrollIntoView({behavior:'smooth',block:'center'})}};
 })();
