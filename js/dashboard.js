@@ -200,7 +200,7 @@
       if (!r.ok) throw new Error();
            const { mine } = await r.json();
       const { subjects } = await (await fetch("https://edullumia-pay.mosotipeter3.workers.dev/notes/catalog")).json();
-          const items = subjects.filter((s) => mine[s.id].owned.length);
+          const items = subjects.filter((s) => mine?.[s.id]?.owned?.some(p => Object.hasOwn(s.prices, p)));
       $("tNotes").textContent = items.length;
       el.innerHTML = items.length
         ? items.map((s) => `<div class="sch"><div class="nm"><b>Grade ${s.grade} ${esc(s.name)}</b></div><a class="btn main sm" href="notes.html#${s.id}">Download</a></div>`).join("")

@@ -342,15 +342,15 @@
           .sort((a, b) => a.name.localeCompare(b.name))
           .map(
             (s) =>
-              `<article class="card${s.id === current.id ? " on" : ""}"><h3>${esc(s.name)}</h3><p class="mut">${mine?.[s.id]?.owned.length ? "You own notes here" : "From KSh " + Math.min(...Object.values(s.prices))}</p><button type="button" data-id="${esc(s.id)}">View</button></article>`,
+              `<article class="card${s.id === current.id ? " on" : ""}"><h3>${esc(s.name)}</h3><p class="mut">${mine?.[s.id]?.owned.length ? "You own notes here" : (Object.keys(s.prices).length === 1 ? "KSh " : "From KSh ") + Math.min(...Object.values(s.prices))}</p><button type="button" data-id="${esc(s.id)}">View</button></article>`,
           )
           .join("");
         const m = mine?.[current.id];
         $("detail").innerHTML =
           `<h2>${gradeName(current.grade)} ${esc(current.name)}</h2><p class="mut">${esc(current.about)} PDF download.</p><div class="grid">` +
-          PARTS.map(([p, name]) => {
+          PARTS.filter(([p]) => Object.hasOwn(current.prices, p)).map(([p, name]) => {
             const owned = m?.owned.includes(p),
-              due = m ? m.due[p] : current.prices[p];
+              due = m?.due?.[p] ?? current.prices[p];
             const label = owned
               ? "Download PDF"
               : !user
@@ -358,7 +358,7 @@
                 : due === 0
                   ? "Get it"
                   : "Buy";
-            return `<article class="card${p === "year" ? " on" : ""}"><h3>${name}</h3><div class="price">${owned ? "Yours" : due === 0 ? "Free for you" : "KSh " + due}</div><p class="mut">${esc(current.terms[p] || "All three terms")}</p>${!owned && due < current.prices[p] ? '<p class="mut">Reduced because of what you have already paid.</p>' : ""}<button type="button" class="main" data-p="${p}" ${user && !m ? "disabled" : ""}>${label}</button></article>`;
+            return `<article class="card${p === "year" ? " on" : ""}"><h3>${name}</h3><div class="price">${owned ? "Yours" : due === 0 ? "Free for you" : "KSh " + due}</div><p class="mut">${esc(current.terms?.[p] || "All three terms")}</p>${!owned && due < current.prices[p] ? '<p class="mut">Reduced because of what you have already paid.</p>' : ""}<button type="button" class="main" data-p="${p}" ${user && !m ? "disabled" : ""}>${label}</button></article>`;
           }).join("") +
           `</div><section class="card"><h2>Free preview: the first section</h2><img class="peek" src="${esc(current.preview)}" alt="First section of ${esc(current.name)}"></section>`;
       }
@@ -410,7 +410,7 @@
         clearTimeout(timer);
         $("pay").close();
         await loadMine();
-        if (mine?.[picking.s.id].owned.includes(picking.p))
+        if (mine?.[picking.s.id]?.owned?.includes(picking.p))
           download(picking.s, picking.p);
       }
       async function start(phone) {
@@ -460,6 +460,8 @@
           choose(list.find((s) => s.id === d.id));
           toPackages();
         } else if (d.p) {
+          if (!Object.hasOwn(current.prices, d.p)) return;
+          if (user && !Number.isFinite(mine?.[current.id]?.due?.[d.p])) return say("Reload to check your purchases.");
           if (!user) return signIn();
           if (mine[current.id].owned.includes(d.p))
             return download(current, d.p);
